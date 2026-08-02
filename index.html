@@ -129,7 +129,7 @@
       <div class="feature-text">
         <p class="num en">FEATURE 03</p>
         <h3>機械学習の基礎を、手を動かして</h3>
-        <p>タイタニックの乗客データで「生き残るか」を予測。前処理から予測・答え合わせまで実装し、5分割の交差検証で平均0.843、本番（Kaggle）スコア0.763。FareやAge、性別・客室クラスなど「どの情報が効いたか」まで可視化しました。流行りものだけでなく、基礎を自分の手で固めています。</p>
+        <p>タイタニックの乗客データで「生き残るか」を予測。前処理から予測・答え合わせまで実装し、5分割の交差検証で平均0.8485、本番（Kaggle）スコア0.79665まで改善しました。FareやAge、性別・客室クラスなど「どの情報が効いたか」まで可視化しています。流行りものだけでなく、基礎を自分の手で固めています。</p>
       </div>
     </div>
 
@@ -138,7 +138,8 @@
       <div class="feature-text">
         <p class="num en">FEATURE 04</p>
         <h3>会計freeeと連携、AIで仕訳を自動化</h3>
-        <p>freee / マネーフォワード会計の明細を読み込み、1件ずつClaude APIで勘定科目を判定 → 仕訳データを自動生成してCSVで登録まで。マイナンバー・口座番号・パスワードはAIに送らない「データフロー設計」で、機密情報を物理的にブロック。実務で使える、安全性に配慮したAI自動化です。</p>
+        <p>freee / マネーフォワード会計の明細を読み込み、1件ずつAIで勘定科目を判定 → 仕訳データを自動生成して登録まで。マイナンバー・口座番号・パスワードはAIに送らない「データフロー設計」で、機密情報を物理的にブロックしています。</p>
+        <p>その後さらに作り込み、レシートを指定フォルダに置くだけで自動記帳されるところまで到達。読み取りAIは「サブスクのClaude → 手元で動くAI → 従量課金API」の順に切り替える三段構えにして、毎月の追加費用がかからない設計にしました。精度が読みきれない手元AIの結果は自動登録せず必ず下書き止まりにするなど、AIの信頼度に応じて自動化の深さを変えています。セットアップ手順書つきの配布キットまで用意し、他の人がそのまま使える形にしました。</p>
       </div>
     </div>
   </section>
@@ -150,6 +151,34 @@
       <p class="jp-title">作ったもの</p>
     </div>
     <div class="works-grid">
+      <div class="work-card fade">
+        <img src="images/work-minutes.png" alt="録音から議事録までを自動化するパイプライン。6時間37分の録音を処理し幻覚候補75件を自動除外" width="400" height="400" decoding="async" loading="lazy" />
+        <div class="overlay">
+          <h4>録音を議事録まで全部自動で</h4>
+          <p>6時間37分の録音を実処理<br />長尺の暴走を分割で構造的に予防<br />ローカル完結・外部に送らない</p>
+        </div>
+      </div>
+      <div class="work-card fade">
+        <img src="images/work-kaggle-s6e7.png" alt="Kaggle Playground S6E7で7版を反復し、交差検証macro-F1を0.9111から0.9125へ改善した記録" width="400" height="400" decoding="async" loading="lazy" />
+        <div class="overlay">
+          <h4>精度が落ちた原因を突き止める</h4>
+          <p>Kaggle S6E7 / LightGBM<br />交差検証 macro-F1 0.9111→0.9125<br />退行をアブレーションで特定</p>
+        </div>
+      </div>
+      <div class="work-card fade">
+        <img src="images/work-oss-survey.png" alt="OSS202件を調査し、日本語の文節整形を解決済みのツールが0件だと特定した技術選定" width="400" height="400" decoding="async" loading="lazy" />
+        <div class="overlay">
+          <h4>202件を調べて空白地帯を見つける</h4>
+          <p>Premiere UXPプラグインの技術選定<br />202件を棚卸し→24件を精読<br />自作すべき領域を特定</p>
+        </div>
+      </div>
+      <div class="work-card fade">
+        <img src="images/work-excel-gas.png" alt="212シート・VBAマクロ15本のExcel発行システムをGoogleスプレッドシートとGASへ移植" width="400" height="400" decoding="async" loading="lazy" />
+        <div class="overlay">
+          <h4>212シートの発行システムを移植</h4>
+          <p>Excel VBA → スプレッドシート+GAS<br />マクロ15本を5メニューに集約<br />移植コストを最小化して1日で完了</p>
+        </div>
+      </div>
       <a class="work-card fade" href="works/abmcts-bracket.html" target="_blank" rel="noopener noreferrer">
         <img src="images/work-bracket.png" alt="AB-MCTS×Fuguで機械部品を軽量化した技術検証のまとめ" width="400" height="400" decoding="async" loading="lazy" />
         <div class="overlay">
@@ -182,7 +211,7 @@
         <img src="images/work-titanic-score.png" alt="AIで生き残りを予測（交差検証0.843・本番LB0.763）" width="400" height="400" decoding="async" loading="lazy" />
         <div class="overlay">
           <h4>AIで生き残りを予測</h4>
-          <p>scikit-learn / ランダムフォレスト<br />交差検証0.843・本番LB0.763</p>
+          <p>CatBoost / 27特徴量・5分割検証<br />交差検証0.8485・本番LB0.79665</p>
         </div>
       </div>
       <div class="work-card fade">
@@ -209,6 +238,11 @@
       <p class="jp-title">お知らせ</p>
     </div>
     <ul class="news-list fade">
+      <li><span class="news-date en">2026.07.22</span><span>録音から議事録までを自動化するパイプラインを作品に追加しました</span></li>
+      <li><span class="news-date en">2026.07.18</span><span>AI仕訳の自動化を作り込み、フォルダに置くだけで記帳される配布キットまで用意しました</span></li>
+      <li><span class="news-date en">2026.07.12</span><span>Excel 212シートの発行システムをスプレッドシート＋GASへ移植した事例を追加しました</span></li>
+      <li><span class="news-date en">2026.07.11</span><span>Kaggle Playground S6E7で7版を反復し、精度が落ちた原因の特定過程を作品に追加しました</span></li>
+      <li><span class="news-date en">2026.07.07</span><span>OSS 202件の調査にもとづく技術選定を作品に追加しました</span></li>
       <li><span class="news-date en">2026.06.27</span><span>Sakana AIのAB-MCTS×Fuguで機械部品を軽量化する技術検証を作品に追加しました</span></li>
       <li><span class="news-date en">2026.06.14</span><span>freee / MF会計と連携したAI仕訳自動化システムを作品に追加しました</span></li>
       <li><span class="news-date en">2026.06.14</span><span>ポートフォリオサイトをこのデザインにリニューアルしました</span></li>
@@ -227,7 +261,7 @@
     <table class="info-table fade">
       <tr><th class="en">NAME</th><td>大久保　翔啓 / Shokei Ohkubo — AI Development Portfolio</td></tr>
       <tr><th class="en">FOCUS</th><td>AIを使った自動化と、データ分析・機械学習</td></tr>
-      <tr><th class="en">STACK</th><td>Claude Code / Python / pandas・scikit-learn / matplotlib・seaborn / HTML・CSS・JavaScript</td></tr>
+      <tr><th class="en">STACK</th><td>Claude Code / Python / pandas・scikit-learn・LightGBM・CatBoost / Whisper（音声認識） / Next.js・TypeScript / Google Apps Script / HTML・CSS・JavaScript</td></tr>
       <tr><th class="en">DOING</th><td>AI開発を学びながら、実際に動くものを制作中</td></tr>
       <tr><th class="en">CONTACT</th><td><a href="mailto:ohkubo3creator@gmail.com">ohkubo3creator@gmail.com</a></td></tr>
     </table>
