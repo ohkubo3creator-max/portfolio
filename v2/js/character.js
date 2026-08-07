@@ -1,6 +1,7 @@
 // ================================================================
 // 島の主（プレイヤーキャラクター）
-// 頭が大きい2頭身。服はブランドカラーのオレンジ
+// 頭が大きい2頭身。本人イラスト（黒いくせ毛・にっこり閉じ目・
+// ほっぺの赤み・白い歯の笑顔・クリーム色の上着×黒インナー）に寄せている
 // ================================================================
 import * as THREE from "../vendor/three.module.min.js";
 import { toon } from "./world.js";
@@ -8,16 +9,22 @@ import { toon } from "./world.js";
 export function buildCharacter() {
   const group = new THREE.Group();
 
-  const skin = toon("#ffd9b3");
-  const shirt = toon("#ea6224");
+  const skin = toon("#ffd9b8");
+  const jacket = toon("#f3ecd8"); // クリーム色の上着
+  const inner = toon("#2e2e34"); // 黒いインナー
   const pants = toon("#3d4e6b");
-  const hairMat = toon("#4a3423");
+  const hairMat = toon("#1d1a18"); // 黒髪
 
-  // からだ
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.36, 6, 14), shirt);
+  // からだ（クリーム色の上着。前面の中央に黒インナーがのぞく）
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.36, 6, 14), jacket);
   body.position.y = 0.82;
   body.castShadow = true;
   group.add(body);
+  // 胸元にのぞく黒インナー（Tシャツの襟元。横に広くつぶして帯状に）
+  const innerPanel = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), inner);
+  innerPanel.position.set(0, 1.07, 0.305);
+  innerPanel.scale.set(1.9, 0.85, 0.5);
+  group.add(innerPanel);
 
   // あたま
   const headGroup = new THREE.Group();
@@ -26,67 +33,108 @@ export function buildCharacter() {
   head.castShadow = true;
   headGroup.add(head);
 
-  // かみのけ（上半分をかぶせる。前髪が目にかからない角度に）
+  // かみのけ（黒いくせ毛。キャップ＋前髪と側頭のふさで波感を出す）
   const hair = new THREE.Mesh(new THREE.SphereGeometry(0.49, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.42), hairMat);
   hair.position.y = 0.03;
   hair.rotation.x = -0.35; // うしろに流す
   headGroup.add(hair);
-  // 前髪のふさ
-  const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), hairMat);
-  tuft.position.set(0.16, 0.32, 0.32);
-  headGroup.add(tuft);
+  // くせ毛のふさ（前髪ぎわに凸凹をつくる）
+  const tufts = [
+    [0.0, 0.31, 0.36, 0.15], // 前髪（眉のすぐ上まで下ろす）
+    [0.2, 0.29, 0.33, 0.13],
+    [-0.2, 0.29, 0.33, 0.13],
+    [0.34, 0.24, 0.22, 0.12],
+    [-0.34, 0.24, 0.22, 0.12],
+    [0.42, 0.14, 0.03, 0.12], // 耳の上
+    [-0.42, 0.14, 0.03, 0.12],
+    [0.1, 0.42, 0.18, 0.14], // 頭頂の毛流れ
+    [-0.12, 0.4, 0.1, 0.13],
+  ];
+  for (const [tx, ty, tz, tr] of tufts) {
+    const tuft = new THREE.Mesh(new THREE.SphereGeometry(tr, 10, 8), hairMat);
+    tuft.position.set(tx, ty, tz);
+    headGroup.add(tuft);
+  }
 
   // 顔（キャンバスに描いてプレーンで貼る）
   const faceCanvas = document.createElement("canvas");
   faceCanvas.width = faceCanvas.height = 256;
   const fc = faceCanvas.getContext("2d");
-  // 目
-  const eye = (x) => {
-    fc.fillStyle = "#3a2b20";
-    fc.beginPath();
-    fc.ellipse(x, 120, 13, 20, 0, 0, Math.PI * 2);
-    fc.fill();
-    fc.fillStyle = "#ffffff";
-    fc.beginPath();
-    fc.arc(x + 4, 111, 5, 0, Math.PI * 2);
-    fc.fill();
-  };
-  eye(86);
-  eye(170);
-  // くち（にっこり）
-  fc.strokeStyle = "#a4552f";
-  fc.lineWidth = 7;
+  // 本人イラストの表情: 眉＋にっこり閉じた目(∩)＋白い歯の大きな笑顔＋ほっぺ
+  const INK = "#2b211a";
   fc.lineCap = "round";
+  fc.lineJoin = "round";
+  // ほっぺ（目より下・外側に。先に塗って線を上に重ねる）
+  fc.fillStyle = "rgba(255,128,118,0.5)";
   fc.beginPath();
-  fc.arc(128, 148, 26, Math.PI * 0.18, Math.PI * 0.82);
+  fc.arc(46, 158, 17, 0, Math.PI * 2);
+  fc.fill();
+  fc.beginPath();
+  fc.arc(210, 158, 17, 0, Math.PI * 2);
+  fc.fill();
+  // 眉（目の上の細い弧）
+  fc.strokeStyle = INK;
+  fc.lineWidth = 6;
+  for (const x of [84, 172]) {
+    fc.beginPath();
+    fc.arc(x, 104, 19, Math.PI * 1.15, Math.PI * 1.85);
+    fc.stroke();
+  }
+  // にっこり閉じた目（∩の弧）
+  fc.lineWidth = 9;
+  for (const x of [84, 172]) {
+    fc.beginPath();
+    fc.arc(x, 130, 16, Math.PI, Math.PI * 2);
+    fc.stroke();
+  }
+  // 鼻（ちいさなカーブ）
+  fc.lineWidth = 5;
+  fc.beginPath();
+  fc.arc(122, 140, 9, -Math.PI * 0.1, Math.PI * 0.55);
   fc.stroke();
-  // ほっぺ
-  fc.fillStyle = "rgba(255,140,120,0.45)";
+  // くち（大きく開けた笑顔: 上に白い歯・中は赤み）
+  const mx = 128;
+  const my = 168;
+  const mr = 30;
   fc.beginPath();
-  fc.arc(52, 152, 16, 0, Math.PI * 2);
+  fc.arc(mx, my, mr, 0, Math.PI); // 下半円 = 口の中
+  fc.closePath();
+  fc.fillStyle = "#e2666a";
   fc.fill();
+  fc.save();
+  fc.clip(); // 半円の内側だけに歯を描く
+  fc.fillStyle = "#ffffff";
+  fc.fillRect(mx - mr, my, mr * 2, 13);
+  fc.restore();
+  fc.lineWidth = 7;
+  fc.strokeStyle = INK;
   fc.beginPath();
-  fc.arc(204, 152, 16, 0, Math.PI * 2);
-  fc.fill();
+  fc.arc(mx, my, mr, 0, Math.PI);
+  fc.closePath();
+  fc.stroke();
   const faceTex = new THREE.CanvasTexture(faceCanvas);
   faceTex.colorSpace = THREE.SRGBColorSpace;
   // 顔は頭の球にぴったり沿う「曲面デカール」にする
   // （平面だと頭の内側に隠れたり、横から見ると浮いて見えるため）
   const face = new THREE.Mesh(
-    new THREE.SphereGeometry(0.468, 24, 18, Math.PI / 2 - 0.62, 1.24, 0.62, 1.05),
+    new THREE.SphereGeometry(0.468, 24, 18, Math.PI / 2 - 0.62, 1.24, 0.95, 1.0),
     new THREE.MeshBasicMaterial({ map: faceTex, transparent: true, alphaTest: 0.05 })
   );
   headGroup.add(face);
   group.add(headGroup);
 
-  // うで（肩がピボット）
+  // うで（肩がピボット。上着の長袖＋手のひら）
   const makeArm = (side) => {
     const pivot = new THREE.Group();
     pivot.position.set(0.42 * side, 1.12, 0);
-    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.3, 4, 10), skin);
+    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.3, 4, 10), jacket);
     arm.position.y = -0.25;
     arm.castShadow = true;
     pivot.add(arm);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), skin);
+    hand.position.y = -0.46;
+    hand.castShadow = true;
+    pivot.add(hand);
     group.add(pivot);
     return pivot;
   };
