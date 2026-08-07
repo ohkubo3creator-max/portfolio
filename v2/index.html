@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>大久保　翔啓 / Shokei Ohkubo — AI Development Island</title>
+  <meta name="description" content="無人島をあるいて宝箱をあけると、大久保翔啓の制作実績が見つかるポートフォリオ。データ分析・機械学習・AI自動化の作品を、3Dの島にかくしました。" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'self';" />
+  <!-- プレビュー中は検索に載せない（本公開時にこの行を削除する） -->
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#7ecdf5" />
+
+  <!-- OGP -->
+  <meta property="og:title" content="大久保　翔啓 / Shokei Ohkubo — AI Development Island" />
+  <meta property="og:description" content="無人島をあるいて宝箱をあけると制作実績が見つかる、3Dのポートフォリオ。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ohkubo3creator-max.github.io/portfolio/" />
+  <meta property="og:image" content="https://ohkubo3creator-max.github.io/portfolio/images/ogp.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg" />
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <canvas id="scene" aria-label="3Dの島。キャラクターを操作して作品をさがせます"></canvas>
+
+  <!-- ===== HUD ===== -->
+  <header id="hud-top">
+    <div id="brand">大久保 翔啓<span class="en">AI DEVELOPMENT ISLAND</span></div>
+    <button id="menu-btn" type="button" aria-haspopup="true" aria-expanded="false">☰ もくじ</button>
+  </header>
+
+  <!-- 近くの対象をしらべるボタン -->
+  <button id="prompt" type="button" hidden>
+    <span id="prompt-key">🔍</span><span id="prompt-label"></span>
+  </button>
+
+  <!-- タッチ用ジョイスティック -->
+  <div id="joystick" hidden aria-hidden="true">
+    <div id="joy-base"><div id="joy-knob"></div></div>
+  </div>
+
+  <!-- もくじ（あるかず全部見られる保険） -->
+  <nav id="menu" hidden aria-label="コンテンツ一覧"></nav>
+
+  <!-- モーダル -->
+  <div id="modal-root" hidden></div>
+
+  <!-- イントロ -->
+  <div id="intro">
+    <div class="intro-card">
+      <p class="intro-eyebrow">SHOKEI OHKUBO — PORTFOLIO</p>
+      <h1>ようこそ、SHOKEI ISLAND へ</h1>
+      <p class="intro-tag">AIで、動くしくみを。</p>
+      <p class="intro-lead">
+        無人島に ひっこしました。島のどこかにある<strong>宝箱</strong>には、
+        わたしの制作実績が はいっています。<br />
+        いえ・けいじばん・ポストも のぞいてみてください。
+      </p>
+      <p id="intro-note3d" hidden class="intro-warn">
+        ⚠️ この端末では3D表示ができないため、「もくじ」からすべての内容をご覧いただけます。
+      </p>
+      <div class="intro-btns">
+        <button id="intro-walk" type="button" class="btn primary">🏝 島をあるく</button>
+        <button id="intro-list" type="button" class="btn">📖 あるかずに一覧を見る</button>
+      </div>
+      <p class="intro-hint">
+        <span class="pc-only">WASD / 矢印キーで あるく ・ スペース / クリックで しらべる</span>
+        <span class="sp-only">画面ドラッグで あるく ・ タップで しらべる</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- ローディング -->
+  <div id="loader"><div class="spin"></div><p>島を じゅんび中…</p></div>
+
+  <!-- 検索エンジン・スクリーンリーダー向けの静的な内容一覧 -->
+  <aside id="static-content" class="visually-hidden">
+    <h1>大久保　翔啓 / Shokei Ohkubo — AI Development Portfolio</h1>
+    <p>AIで、動くしくみを。AIを使った自動化と、データ分析・機械学習の作品集。3Dの島を歩いて宝箱をあけると作品が見られます。すべての内容は「もくじ」メニューからも閲覧できます。</p>
+    <h2>作品</h2>
+    <ul>
+      <li>録音を議事録まで全部自動で — 6時間37分の録音を実処理・ローカル完結</li>
+      <li>精度が落ちた原因を突き止める — Kaggle S6E7 / 交差検証 macro-F1 0.9111→0.9125</li>
+      <li>202件を調べて空白地帯を見つける — Premiere UXPプラグインの技術選定</li>
+      <li>212シートの発行システムを移植 — Excel VBA → スプレッドシート+GAS</li>
+      <li>AI探索で機械部品を軽量化 — Sakana AB-MCTS × Fugu で約85%軽量化</li>
+      <li>Instagramのライバル調べを自動化 — 毎朝自動収集・スコア化</li>
+      <li>「伸びる動画」を機械学習で分析 — SHAPで効いている要素を可視化</li>
+      <li>タイタニック:生存率の可視化 — 特徴量の重要度・EDA</li>
+      <li>AIで生き残りを予測 — CatBoost / 交差検証0.8485・本番LB0.79665</li>
+      <li>ぷよぷよ風パズルゲーム — ブラウザで動くゲームを自作</li>
+      <li>会計freee連携・AI仕訳自動化 — 個人情報を送らない安全設計</li>
+    </ul>
+    <h2>リンク</h2>
+    <ul>
+      <li><a href="/portfolio/works/abmcts-bracket.html">AB-MCTS×Fugu 技術検証の詳細</a></li>
+      <li><a href="https://note.com/ai_lab_sho719">note</a></li>
+      <li><a href="https://github.com/ohkubo3creator-max/portfolio">GitHub</a></li>
+      <li><a href="mailto:ohkubo3creator@gmail.com">ohkubo3creator@gmail.com</a></li>
+    </ul>
+  </aside>
+
+  <noscript>
+    <div class="noscript-box">
+      <p>このポートフォリオは JavaScript で動く3Dの島です。JavaScriptを有効にしてご覧ください。</p>
+      <p>作品の概要: 議事録自動化 / Kaggle / OSS調査 / Excel移植 / AB-MCTS×Fugu / Instagram自動化 / SHAP分析 / タイタニック / パズルゲーム / freee連携AI仕訳。</p>
+      <p><a href="https://note.com/ai_lab_sho719">note</a> ・ <a href="https://github.com/ohkubo3creator-max/portfolio">GitHub</a> ・ <a href="mailto:ohkubo3creator@gmail.com">メール</a></p>
+    </div>
+  </noscript>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

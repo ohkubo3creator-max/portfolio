@@ -1,0 +1,257 @@
+// ================================================================
+// 2D UI: もくじメニュー / モーダル / イントロ / しらべるプロンプト
+// 3Dを歩かなくても、ここから全コンテンツへ直接たどり着ける
+// ================================================================
+import { WORKS, ABOUT, NEWS, INFO, NOTE, PLAY, MENU_SECTIONS } from "./data.js";
+
+export function initUI({ onActivate, onModalClosed }) {
+  const menuBtn = document.getElementById("menu-btn");
+  const menu = document.getElementById("menu");
+  const modalRoot = document.getElementById("modal-root");
+  const promptEl = document.getElementById("prompt");
+  const promptLabel = document.getElementById("prompt-label");
+  const intro = document.getElementById("intro");
+
+  let modalOpenId = null;
+
+  // ---------- もくじメニュー ----------
+  for (const section of MENU_SECTIONS) {
+    const h = document.createElement("h3");
+    h.textContent = section.h;
+    menu.appendChild(h);
+    const ul = document.createElement("ul");
+    for (const item of section.items) {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      if (item.img) {
+        const img = document.createElement("img");
+        img.src = item.img;
+        img.alt = "";
+        img.loading = "lazy";
+        img.width = 40;
+        img.height = 40;
+        btn.appendChild(img);
+      }
+      btn.appendChild(document.createTextNode(item.label));
+      btn.addEventListener("click", () => {
+        closeMenu();
+        onActivate(item.id, { via: "menu" });
+      });
+      li.appendChild(btn);
+      ul.appendChild(li);
+    }
+    menu.appendChild(ul);
+  }
+  {
+    const foot = document.createElement("p");
+    foot.className = "menu-foot";
+    foot.textContent = `© ${new Date().getFullYear()} 大久保 翔啓 — AI Development Portfolio`;
+    menu.appendChild(foot);
+  }
+
+  function openMenu() {
+    menu.hidden = false;
+    menuBtn.setAttribute("aria-expanded", "true");
+  }
+  function closeMenu() {
+    menu.hidden = true;
+    menuBtn.setAttribute("aria-expanded", "false");
+  }
+  menuBtn.addEventListener("click", () => (menu.hidden ? openMenu() : closeMenu()));
+
+  // ---------- イントロ ----------
+  document.getElementById("intro-walk").addEventListener("click", () => {
+    intro.hidden = true;
+  });
+  document.getElementById("intro-list").addEventListener("click", () => {
+    intro.hidden = true;
+    openMenu();
+  });
+
+  // ---------- モーダル ----------
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function linkBtn(label, href, external) {
+    const a = el("a", "btn", label);
+    a.href = href;
+    if (external) {
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    }
+    return a;
+  }
+
+  function buildWorkModal(work, card) {
+    const idx = WORKS.indexOf(work);
+    card.appendChild(el("p", "modal-eyebrow", `たからばこ ${idx + 1} / ${WORKS.length}`));
+    card.appendChild(el("h2", null, work.title));
+    const img = document.createElement("img");
+    img.src = work.img;
+    img.alt = work.alt;
+    img.className = "modal-img";
+    card.appendChild(img);
+    const ul = el("ul", "modal-lines");
+    for (const line of work.lines) ul.appendChild(el("li", null, line));
+    card.appendChild(ul);
+    if (work.bodyTitle) card.appendChild(el("h3", "play-h", work.bodyTitle));
+    if (work.body) for (const p of work.body) card.appendChild(el("p", "modal-body", p));
+    if (work.link) card.appendChild(linkBtn(work.linkLabel, work.link, true));
+    // まえ・つぎナビ
+    const nav = el("div", "modal-nav");
+    const prev = el("button", "nav-btn", "← まえの宝箱");
+    const next = el("button", "nav-btn", "つぎの宝箱 →");
+    prev.type = next.type = "button";
+    prev.disabled = idx === 0;
+    next.disabled = idx === WORKS.length - 1;
+    prev.addEventListener("click", () => onActivate(WORKS[idx - 1].id, { via: "nav" }));
+    next.addEventListener("click", () => onActivate(WORKS[idx + 1].id, { via: "nav" }));
+    nav.appendChild(prev);
+    nav.appendChild(next);
+    card.appendChild(nav);
+  }
+
+  function buildAboutModal(card) {
+    card.appendChild(el("p", "modal-eyebrow", "ABOUT"));
+    card.appendChild(el("h2", null, ABOUT.title));
+    for (const p of ABOUT.lead) card.appendChild(el("p", "modal-body", p));
+    const grid = el("div", "about-grid");
+    for (const pr of ABOUT.profiles) {
+      const box = el("div", "about-card");
+      box.appendChild(el("div", "about-icon", pr.icon));
+      box.appendChild(el("h3", null, `${pr.en} — ${pr.role}`));
+      box.appendChild(el("p", null, pr.text));
+      grid.appendChild(box);
+    }
+    card.appendChild(grid);
+  }
+
+  function buildNewsModal(card) {
+    card.appendChild(el("p", "modal-eyebrow", "NEWS"));
+    card.appendChild(el("h2", null, "お知らせ"));
+    const ul = el("ul", "news-list");
+    for (const n of NEWS) {
+      const li = el("li");
+      li.appendChild(el("span", "news-date", n.date));
+      li.appendChild(el("span", null, n.text));
+      ul.appendChild(li);
+    }
+    card.appendChild(ul);
+  }
+
+  function buildInfoModal(card) {
+    card.appendChild(el("p", "modal-eyebrow", "INFO"));
+    card.appendChild(el("h2", null, "プロフィール・れんらく"));
+    const table = el("table", "info-table");
+    for (const row of INFO.rows) {
+      const tr = el("tr");
+      tr.appendChild(el("th", null, row.th));
+      tr.appendChild(el("td", null, row.td));
+      table.appendChild(tr);
+    }
+    card.appendChild(table);
+    const links = el("div", "link-row");
+    for (const l of INFO.links) links.appendChild(linkBtn(l.label, l.href, l.external));
+    card.appendChild(links);
+  }
+
+  function buildNoteModal(card) {
+    card.appendChild(el("p", "modal-eyebrow", "MESSAGE IN A BOTTLE"));
+    card.appendChild(el("h2", null, NOTE.title));
+    for (const p of NOTE.text) card.appendChild(el("p", "modal-body", p));
+    card.appendChild(linkBtn(`📝 ${NOTE.linkLabel}`, NOTE.href, true));
+  }
+
+  function buildPlayModal(card) {
+    card.appendChild(el("p", "modal-eyebrow", "HOW TO PLAY"));
+    card.appendChild(el("h2", null, PLAY.title));
+    for (const sec of PLAY.sections) {
+      card.appendChild(el("h3", "play-h", sec.h));
+      const ul = el("ul", "modal-lines");
+      for (const item of sec.items) ul.appendChild(el("li", null, item));
+      card.appendChild(ul);
+    }
+    card.appendChild(el("p", "modal-body", PLAY.footer));
+  }
+
+  function openModal(id) {
+    closeModalNow(false);
+    modalRoot.hidden = false;
+    modalRoot.innerHTML = "";
+    const scrim = el("div", "scrim");
+    scrim.addEventListener("click", () => closeModal());
+    const card = el("div", "modal-card");
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-modal", "true");
+    const closeBtn = el("button", "close-btn", "✕");
+    closeBtn.type = "button";
+    closeBtn.setAttribute("aria-label", "とじる");
+    closeBtn.addEventListener("click", () => closeModal());
+    card.appendChild(closeBtn);
+
+    const work = WORKS.find((w) => w.id === id);
+    if (work) buildWorkModal(work, card);
+    else if (id === "about") buildAboutModal(card);
+    else if (id === "news") buildNewsModal(card);
+    else if (id === "info") buildInfoModal(card);
+    else if (id === "note") buildNoteModal(card);
+    else if (id === "play") buildPlayModal(card);
+
+    modalRoot.appendChild(scrim);
+    modalRoot.appendChild(card);
+    modalOpenId = id;
+    closeBtn.focus({ preventScroll: true });
+  }
+
+  function closeModalNow(notify) {
+    if (modalOpenId == null) return;
+    const closedId = modalOpenId;
+    modalOpenId = null;
+    modalRoot.hidden = true;
+    modalRoot.innerHTML = "";
+    if (notify) onModalClosed(closedId);
+  }
+  function closeModal() {
+    closeModalNow(true);
+  }
+
+  // ESCで閉じる
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (modalOpenId != null) closeModal();
+      else if (!menu.hidden) closeMenu();
+    }
+  });
+
+  // ---------- しらべるプロンプト ----------
+  let promptShown = false;
+  function showPrompt(label) {
+    promptLabel.textContent = label;
+    if (!promptShown) {
+      promptEl.hidden = false;
+      promptShown = true;
+    }
+  }
+  function hidePrompt() {
+    if (promptShown) {
+      promptEl.hidden = true;
+      promptShown = false;
+    }
+  }
+
+  return {
+    openModal,
+    closeModal,
+    showPrompt,
+    hidePrompt,
+    promptEl,
+    openMenu,
+    // 3D操作を止めるべきか（イントロ・メニュー・モーダルのどれかが開いている）
+    isBlocked: () => !intro.hidden || !menu.hidden || modalOpenId != null,
+    getModalOpenId: () => modalOpenId,
+  };
+}
