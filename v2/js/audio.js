@@ -33,7 +33,7 @@ export class IslandAudio {
     this.master.gain.value = 0.5;
     this.master.connect(this.ctx.destination);
 
-    this.bgmBus = this._gain(0.72, this.master);
+    this.bgmBus = this._gain(1.15, this.master);
     this.sfxBus = this._gain(0.85, this.master);
 
     this._startBgm();
