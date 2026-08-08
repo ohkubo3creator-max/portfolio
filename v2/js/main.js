@@ -14,6 +14,7 @@ const loader = document.getElementById("loader");
 
 // ---------- サウンド（最初のユーザー操作で起動） ----------
 const audio = new IslandAudio();
+window.__isleAudio = audio; // 動作確認用（音の状態をコンソールから見られる）
 const unlockAudio = () => audio.unlock();
 window.addEventListener("pointerdown", unlockAudio, { once: true });
 window.addEventListener("keydown", unlockAudio, { once: true });

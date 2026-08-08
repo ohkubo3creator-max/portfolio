@@ -1,9 +1,10 @@
 // ================================================================
-// 島のサウンド一式（Web Audio APIで全てシンセ合成・音源ファイルなし）
-// CSPが外部読み込みを禁止しているため、BGMも効果音もコードで鳴らす
-// - BGM: マリンバ風の8小節ループ（C調・96bpm・ほのぼの）
-// - 環境音: 波のノイズ＋ときどきカモメ
-// - 効果音: 宝箱/ドア/ポップ/紙めくり/足音/接近チャイム
+// 島のサウンド一式
+// - BGM: assets/bgm.m4a（1ループ202.72秒に切り出し済み）を<audio loop>で
+//   ストリーミング再生し、WebAudioのバスへ接続（音量・ミュート統合）。
+//   読み込みに失敗したときだけシンセBGMにフォールバックする
+// - 環境音: 波のノイズ＋ときどきカモメ（シンセ合成）
+// - 効果音: 宝箱/ドア/ポップ/紙めくり/足音/接近チャイム（シンセ合成）
 // 自動再生ポリシーのため、最初のユーザー操作(unlock)後に鳴り始める
 // ================================================================
 
@@ -33,9 +34,9 @@ export class IslandAudio {
     this.master.gain.value = 0.5;
     this.master.connect(this.ctx.destination);
 
-    this.bgmBus = this._gain(0.15, this.master);
-    this.sfxBus = this._gain(0.5, this.master);
-    this.ambBus = this._gain(0.09, this.master);
+    this.bgmBus = this._gain(0.4, this.master);
+    this.sfxBus = this._gain(0.85, this.master);
+    this.ambBus = this._gain(0.06, this.master);
 
     this._startAmbience();
     this._startBgm();
@@ -45,8 +46,13 @@ export class IslandAudio {
     // 裏タブでは止める（enabled時のみ復帰）
     document.addEventListener("visibilitychange", () => {
       if (!this.ctx) return;
-      if (document.hidden) this.ctx.suspend();
-      else if (this.enabled) this.ctx.resume();
+      if (document.hidden) {
+        this.ctx.suspend();
+        this._bgmEl?.pause();
+      } else if (this.enabled) {
+        this.ctx.resume();
+        this._bgmEl?.play().catch(() => {});
+      }
     });
   }
 
@@ -54,8 +60,13 @@ export class IslandAudio {
     this.enabled = !this.enabled;
     localStorage.setItem(STORE_KEY, this.enabled ? "1" : "0");
     if (this.ctx) {
-      if (this.enabled) this.ctx.resume();
-      else this.ctx.suspend();
+      if (this.enabled) {
+        this.ctx.resume();
+        this._bgmEl?.play().catch(() => {});
+      } else {
+        this.ctx.suspend();
+        this._bgmEl?.pause();
+      }
     }
     return this.enabled;
   }
@@ -131,32 +142,40 @@ export class IslandAudio {
     const B = this.sfxBus;
     switch (name) {
       case "chest": {
-        // タ・ラ・ラ・ラーン♪ ＋ キラキラ
+        // ドン！→タ・ラ・ラ・ラーン♪→ジャン！＋キラキラの豪華ファンファーレ
+        this._noise(t, 0.09, 0.5, 260, B); // フタが開くドン
         const seq = [72, 76, 79, 84];
-        seq.forEach((m, i) => this._pluck(m, t + i * 0.075, 0.5, 0.22, B));
-        [96, 100, 103].forEach((m, i) => this._pluck(m, t + 0.32 + i * 0.05, 0.35, 0.05, B, "sine"));
+        seq.forEach((m, i) => this._pluck(m, t + 0.06 + i * 0.09, 0.55, 0.4, B));
+        [72, 76, 79, 84].forEach((m) => this._pluck(m, t + 0.48, 0.9, 0.22, B)); // 和音ジャン！
+        [96, 100, 103, 108].forEach((m, i) => this._pluck(m, t + 0.5 + i * 0.06, 0.4, 0.12, B, "sine"));
         break;
       }
       case "close":
-        this._glide(392, 262, t, 0.13, 0.12, B);
+        this._glide(392, 262, t, 0.13, 0.2, B);
         break;
       case "door":
-        // コンコン ＋ ひらく
-        this._noise(t, 0.06, 0.3, 500, B);
-        this._noise(t + 0.11, 0.06, 0.25, 450, B);
-        this._glide(220, 330, t + 0.24, 0.16, 0.08, B, "triangle");
+        // コンコン！ ＋ ようこそのタ・ダーン
+        this._noise(t, 0.07, 0.55, 520, B);
+        this._noise(t + 0.12, 0.07, 0.5, 470, B);
+        this._pluck(67, t + 0.28, 0.3, 0.3, B);
+        this._pluck(72, t + 0.4, 0.6, 0.35, B);
+        this._pluck(76, t + 0.4, 0.6, 0.2, B);
         break;
       case "pop":
-        this._glide(560, 920, t, 0.09, 0.14, B);
+        this._noise(t, 0.03, 0.25, 3000, B, true); // プチッ
+        this._glide(560, 1050, t, 0.1, 0.3, B);
         break;
       case "paper":
-        this._noise(t, 0.07, 0.16, 2400, B, true);
+        this._noise(t, 0.06, 0.32, 2400, B, true);
+        this._noise(t + 0.07, 0.05, 0.22, 3200, B, true);
         break;
       case "step":
-        this._noise(t, 0.045, 0.1, 320 + Math.random() * 120, B);
+        this._noise(t, 0.045, 0.13, 320 + Math.random() * 120, B);
         break;
       case "ping":
-        this._pluck(88, t, 0.25, 0.07, B, "sine");
+        // ピン・ポン↑（気づきやすい2音チャイム）
+        this._pluck(88, t, 0.18, 0.16, B, "sine");
+        this._pluck(93, t + 0.12, 0.3, 0.18, B, "sine");
         break;
     }
   }
@@ -207,8 +226,31 @@ export class IslandAudio {
     }, next);
   }
 
-  // ---------------- BGM（8小節ループ） ----------------
+  // ---------------- BGM ----------------
+  // 本命: assets/bgm.m4a をループ再生（1ループぶんに切り出し済みなので
+  // <audio loop> でも継ぎ目は内容が連続する）。失敗したらシンセにフォールバック
   _startBgm() {
+    const el = new Audio("assets/bgm.m4a");
+    el.loop = true;
+    el.preload = "auto";
+    this._bgmEl = el;
+    let fellBack = false;
+    el.addEventListener("error", () => {
+      if (fellBack) return;
+      fellBack = true;
+      this._bgmEl = null;
+      this._startSynthBgm();
+    });
+    const src = this.ctx.createMediaElementSource(el);
+    src.connect(this.bgmBus);
+    el.play().catch(() => {
+      /* 再生開始はunlock直後のジェスチャ内なので通常成功する */
+    });
+  }
+
+  // ---------------- フォールバックBGM（シンセの8小節ループ） ----------------
+  _startSynthBgm() {
+    const bus = this._gain(0.38, this.bgmBus); // ファイルBGM基準のバス音量に合わせて下げる
     const BPM = 96;
     const beat = 60 / BPM;
     const loopBeats = 32;
@@ -245,8 +287,8 @@ export class IslandAudio {
         const [b, m, len] = mel[melIdx];
         const when = melLoopStart + b * beat;
         if (when >= now - 0.05) {
-          this._pluck(m, when, len * beat * 0.95, 0.16, this.bgmBus);
-          this._pluck(m + 12, when, len * beat * 0.6, 0.025, this.bgmBus, "sine");
+          this._pluck(m, when, len * beat * 0.95, 0.16, bus);
+          this._pluck(m + 12, when, len * beat * 0.6, 0.025, bus, "sine");
         }
         melIdx++;
         if (melIdx >= mel.length) {
@@ -258,9 +300,9 @@ export class IslandAudio {
       while (barTime < horizon) {
         if (barTime >= now - 0.05) {
           const ch = chords[bar % chords.length];
-          this._pluck(ch[0] - 12, barTime, beat * 1.6, 0.12, this.bgmBus, "sine"); // ベース
-          this._pluck(ch[0] - 5, barTime + 2 * beat, beat * 1.2, 0.07, this.bgmBus, "sine");
-          ch.slice(1).forEach((m, i) => this._pluck(m, barTime + 0.03 * i, beat * 1.4, 0.05, this.bgmBus));
+          this._pluck(ch[0] - 12, barTime, beat * 1.6, 0.12, bus, "sine"); // ベース
+          this._pluck(ch[0] - 5, barTime + 2 * beat, beat * 1.2, 0.07, bus, "sine");
+          ch.slice(1).forEach((m, i) => this._pluck(m, barTime + 0.03 * i, beat * 1.4, 0.05, bus));
         }
         bar++;
         barTime += 4 * beat;
