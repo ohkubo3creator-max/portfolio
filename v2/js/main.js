@@ -7,9 +7,28 @@ import { buildWorld } from "./world.js";
 import { buildCharacter } from "./character.js";
 import { initControls } from "./controls.js";
 import { initUI } from "./ui.js";
+import { IslandAudio } from "./audio.js";
 
 const canvas = document.getElementById("scene");
 const loader = document.getElementById("loader");
+
+// ---------- サウンド（最初のユーザー操作で起動） ----------
+const audio = new IslandAudio();
+const unlockAudio = () => audio.unlock();
+window.addEventListener("pointerdown", unlockAudio, { once: true });
+window.addEventListener("keydown", unlockAudio, { once: true });
+
+const soundBtn = document.getElementById("sound-btn");
+function paintSoundBtn() {
+  soundBtn.textContent = audio.enabled ? "🔊" : "🔇";
+  soundBtn.setAttribute("aria-pressed", String(audio.enabled));
+}
+paintSoundBtn();
+soundBtn.addEventListener("click", () => {
+  audio.unlock();
+  audio.toggle();
+  paintSoundBtn();
+});
 
 // ---------- UI（3Dが失敗しても動くよう先に用意） ----------
 // 3D側の実装は start() の中で差し替える。それまではモーダルを開くだけ
@@ -17,9 +36,18 @@ let activateImpl;
 let closeChestImpl = () => {};
 const ui = initUI({
   onActivate: (id, opts) => activateImpl(id, opts),
-  onModalClosed: (id) => closeChestImpl(id),
+  onModalClosed: (id) => {
+    audio.sfx("close");
+    closeChestImpl(id);
+  },
+  onUi: (ev) => {
+    if (ev === "menu") audio.sfx("paper");
+  },
 });
-activateImpl = (id) => ui.openModal(id);
+activateImpl = (id) => {
+  audio.sfx("pop");
+  ui.openModal(id);
+};
 
 // ---------- レンダラ（WebGL不可ならメニューだけのモードへ） ----------
 let renderer = null;
@@ -100,6 +128,43 @@ function start() {
   let pendingId = null; // 到着したら開く対象
   let stallTime = 0; // 目的地に向かっているのに進めていない時間
   const prevPos = new THREE.Vector2(charPos.x, charPos.z);
+  let strideAcc = 0; // 足音・土ぼこり用の歩幅カウンタ
+  let lastPromptId = null;
+
+  // ---------- 土ぼこり（歩くと足元にふわっと） ----------
+  const dusts = [];
+  const dustGeo = new THREE.SphereGeometry(0.07, 8, 6);
+  function spawnDust() {
+    const mat = new THREE.MeshToonMaterial({ color: 0xe9e0cc, transparent: true, opacity: 0.55 });
+    const m = new THREE.Mesh(dustGeo, mat);
+    m.position.set(
+      charPos.x - Math.sin(charAngle) * 0.28 + (Math.random() - 0.5) * 0.16,
+      0.07,
+      charPos.z - Math.cos(charAngle) * 0.28 + (Math.random() - 0.5) * 0.16
+    );
+    scene.add(m);
+    dusts.push({ m, life: 0 });
+    if (dusts.length > 10) {
+      const old = dusts.shift();
+      scene.remove(old.m);
+      old.m.material.dispose();
+    }
+  }
+  function updateDusts(dt) {
+    for (let i = dusts.length - 1; i >= 0; i--) {
+      const d = dusts[i];
+      d.life += dt;
+      d.m.position.y += dt * 0.5;
+      const s = 1 + d.life * 2.2;
+      d.m.scale.setScalar(s);
+      d.m.material.opacity = 0.55 * Math.max(0, 1 - d.life / 0.45);
+      if (d.life > 0.45) {
+        scene.remove(d.m);
+        d.m.material.dispose();
+        dusts.splice(i, 1);
+      }
+    }
+  }
   let nearestId = null;
   let openedChestId = null; // 開きっぱなしの宝箱/ドア
   const tweens = [];
@@ -192,6 +257,7 @@ function start() {
     walkTarget = null;
     pendingId = null;
     if (it && it.anim && openedChestId !== id) {
+      audio.sfx(it.anim === "chest" ? "chest" : "door");
       closeChestFor(openedChestId); // 前のを閉じる
       openedChestId = id;
       const hinge = it.hinge;
@@ -209,6 +275,7 @@ function start() {
       // 歩いて開けたときだけ、開く動きを見せてからモーダル
       setTimeout(() => ui.openModal(id), via === "walk" ? 380 : 0);
     } else {
+      audio.sfx("pop");
       ui.openModal(id);
     }
   }
@@ -353,6 +420,14 @@ function start() {
         charPos.x += moveDir.x * SPEED * speed01 * dt;
         charPos.z += moveDir.z * SPEED * speed01 * dt;
 
+        // 歩幅ごとに足音＋土ぼこり
+        strideAcc += SPEED * speed01 * dt;
+        if (strideAcc > 0.85) {
+          strideAcc = 0;
+          audio.sfx("step");
+          if (!reduceMotion) spawnDust();
+        }
+
         // 当たり判定（円コライダから押し出し）
         for (const c of world.colliders) {
           const dx = charPos.x - c.x;
@@ -422,9 +497,14 @@ function start() {
     }
     if (!ui.isBlocked() && best) {
       nearestId = best.id;
+      if (best.id !== lastPromptId) {
+        audio.sfx("ping"); // 近くに何かある合図
+        lastPromptId = best.id;
+      }
       ui.showPrompt(best.label);
     } else {
       nearestId = null;
+      lastPromptId = null;
       ui.hidePrompt();
     }
 
@@ -448,6 +528,7 @@ function start() {
       }
     }
     updateSparkles(dt);
+    updateDusts(dt);
 
     renderer.render(scene, camera);
 

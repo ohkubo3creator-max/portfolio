@@ -4,7 +4,7 @@
 // ================================================================
 import { WORKS, ABOUT, NEWS, INFO, NOTE, PLAY, MENU_SECTIONS } from "./data.js";
 
-export function initUI({ onActivate, onModalClosed }) {
+export function initUI({ onActivate, onModalClosed, onUi }) {
   const menuBtn = document.getElementById("menu-btn");
   const menu = document.getElementById("menu");
   const modalRoot = document.getElementById("modal-root");
@@ -53,10 +53,13 @@ export function initUI({ onActivate, onModalClosed }) {
   function openMenu() {
     menu.hidden = false;
     menuBtn.setAttribute("aria-expanded", "true");
+    onUi?.("menu");
   }
   function closeMenu() {
+    if (menu.hidden) return;
     menu.hidden = true;
     menuBtn.setAttribute("aria-expanded", "false");
+    onUi?.("menu");
   }
   menuBtn.addEventListener("click", () => (menu.hidden ? openMenu() : closeMenu()));
 

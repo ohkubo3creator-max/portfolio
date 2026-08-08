@@ -167,8 +167,26 @@ export function buildWorld(scene) {
   house.add(wall);
   // 屋根（四角錐）
   house.add(mesh(new THREE.ConeGeometry(4.7, 2.6, 4), toon("#e8734a"), { y: 4.9, ry: Math.PI / 4 }));
-  // えんとつ
+  // えんとつ＋のぼる煙（ふわふわ循環）
   house.add(mesh(new THREE.BoxGeometry(0.7, 1.5, 0.7), toon("#b56548"), { x: 1.5, y: 4.9, z: -0.9 }));
+  const puffs = [];
+  for (let i = 0; i < 3; i++) {
+    const smokeMat = new THREE.MeshToonMaterial({ color: "#f2f1ec", gradientMap, transparent: true, opacity: 0.4 });
+    const s = mesh(new THREE.SphereGeometry(0.26, 10, 8), smokeMat, { x: 1.5, y: 5.9, z: -0.9, shadow: false });
+    house.add(s);
+    puffs.push({ s, ph: i / 3 });
+  }
+  animated.push({
+    update: (t) => {
+      for (const p of puffs) {
+        const k = (t * 0.35 + p.ph) % 1;
+        p.s.position.y = 5.9 + k * 2.0;
+        p.s.position.x = 1.5 + Math.sin((t + p.ph * 9) * 1.2) * 0.14;
+        p.s.scale.setScalar(0.55 + k * 1.2);
+        p.s.material.opacity = 0.4 * (1 - k);
+      }
+    },
+  });
   // 窓 ×2
   for (const wx of [-1.8, 1.8]) {
     house.add(mesh(new THREE.BoxGeometry(0.95, 0.95, 0.12), toon("#ffffff"), { x: wx, y: 2.1, z: 2.51 }));
@@ -342,6 +360,47 @@ export function buildWorld(scene) {
     const fz = Math.sin(a) * r;
     if (colliders.some((c) => (c.x - fx) ** 2 + (c.z - fz) ** 2 < (c.r + 0.8) ** 2)) continue;
     root.add(buildFlower(fx, fz, petalColors[i % petalColors.length]));
+  }
+
+  // ---------- チョウチョ（花のまわりをひらひら） ----------
+  const butterflySpots = [
+    { cx: 5.5, cz: -9, color: "#ffd166", rx: 4.5, rz: 3.5, ph: 0 },
+    { cx: -10, cz: 5.5, color: "#ff9ad5", rx: 3.8, rz: 4.6, ph: 2.1 },
+  ];
+  for (const b of butterflySpots) {
+    const fly = new THREE.Group();
+    const wingMat = new THREE.MeshToonMaterial({ color: b.color, gradientMap, side: THREE.DoubleSide });
+    const wingGeo = new THREE.CircleGeometry(0.16, 8);
+    const hingeL = new THREE.Group();
+    const hingeR = new THREE.Group();
+    const wl = new THREE.Mesh(wingGeo, wingMat);
+    wl.position.x = -0.15;
+    wl.scale.set(0.75, 1.1, 1);
+    const wr = wl.clone();
+    wr.position.x = 0.15;
+    hingeL.add(wl);
+    hingeR.add(wr);
+    const bodyB = mesh(new THREE.CapsuleGeometry(0.03, 0.14, 3, 6), toon("#4a3423"), { rx: Math.PI / 2, shadow: false });
+    fly.add(hingeL, hingeR, bodyB);
+    fly.rotation.x = -1.1; // ほぼ水平に寝かせて上から見える向きに
+    const holder = new THREE.Group();
+    holder.add(fly);
+    root.add(holder);
+    let px = b.cx;
+    let pz = b.cz;
+    animated.push({
+      update: (t) => {
+        const x = b.cx + Math.sin(t * 0.31 + b.ph) * b.rx;
+        const z = b.cz + Math.cos(t * 0.23 + b.ph * 1.7) * b.rz;
+        holder.position.set(x, 0.85 + Math.sin(t * 1.9 + b.ph) * 0.3, z);
+        holder.rotation.y = Math.atan2(x - px, z - pz);
+        px = x;
+        pz = z;
+        const flap = Math.sin(t * 20) * 0.85;
+        hingeL.rotation.y = flap;
+        hingeR.rotation.y = -flap;
+      },
+    });
   }
 
   // ---------- 敷石の小道（スポーン → 家 / 宝箱エリア） ----------

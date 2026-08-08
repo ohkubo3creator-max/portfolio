@@ -74,6 +74,25 @@ html, body {
   color: var(--acc);
   font-weight: bold;
 }
+#hud-right {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+#sound-btn {
+  pointer-events: auto;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--cream);
+  border: 2px solid var(--line);
+  box-shadow: var(--shadow);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+#sound-btn:hover { transform: scale(1.08); }
 #menu-btn {
   pointer-events: auto;
   background: var(--acc);
