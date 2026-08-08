@@ -1,0 +1,104 @@
+# 本番移行手順書 — 3Dアイランド版への差し替え
+
+対象: `https://ohkubo3creator-max.github.io/portfolio/`（GitHub Pages / `main` ブランチのルート配信）
+方式: staged-release（Phase 1 準備 → Phase 2 本番に載せるが検索に出さない → Phase 3 公開）
+
+## このサイト固有の事情
+
+- **GitHub Pages は独自HTTPヘッダを設定できない。** `_headers` も `X-Robots-Tag` も効かない。
+  そのため noindex ゲートは `index.html` の `<meta name="robots">` で行う。
+  判定スクリプトもヘッダではなく HTML 本文を見る実装にしてある。
+- **push = デプロイ。** `git push origin main` した瞬間に本番へ反映される。
+  ローカルのコミットは本番に影響しない（＝Phase 1 の作業は安全）。
+- CSP も `meta http-equiv` で入っているため、消えていないことを HTML 本文で検査する。
+
+## ロールバック先（照合済み・2026-08-08）
+
+| 項目 | 値 |
+|---|---|
+| 戻り先コミット | `66bfc1d` "BGMの音量をさらに上げる" |
+| 内容 | 旧フラットデザイン版（生成りベース・カード11枚のグリッド） |
+| 照合方法 | 本番配信中の `/` と `git show 66bfc1d:index.html` の md5 |
+| 照合結果 | 両者とも `c7825a60480092e263fe6a303cbd370d` → **一致** |
+| 旧版の目印 | HTMLに `AIで、動くしくみを。`（h1）と `css/style.css?v=20260627` |
+| 新版の目印 | `/vendor/three.module.min.js` が 200、titleが `AI Development Island` |
+
+**戻し方**（本番を旧版に戻す）:
+
+```bash
+git revert --no-edit <差し替えコミット>   # または git checkout 66bfc1d -- . して再コミット
+git push origin main
+# 伝播を待って確認:
+curl -s "https://ohkubo3creator-max.github.io/portfolio/?cb=$RANDOM" | md5
+#   → c7825a60480092e263fe6a303cbd370d なら復旧完了
+```
+
+## 判定スクリプト
+
+`bash check-release.sh gated` / `bash check-release.sh public`
+
+**逆向きテスト済み**（誤検出しない判定器であることを先に証明した）:
+
+| テスト | 期待 | 結果 |
+|---|---|---|
+| 旧本番 × gated | 新版未配信を検出して不合格 | ✅ 不合格15件 / exit 1 |
+| noindex中のv2 × gated | 検索判定が合格 | ✅ `noindex 有効` |
+| 同じv2 × public | 消し忘れを検出 | ✅ `'noindex' が残存` |
+| 到達不能URL × public | 合格に化けない | ✅ exit 1 |
+
+### noindex ゲートの対象範囲について
+
+ゲートを掛けるのは **トップ `/` のみ**。`works/abmcts-bracket.html` は 2026-06-27 から
+公開・インデックス済みで、今回の移行で内容を一切変更しない。ここにゲートを掛けると
+無関係なページを一時的に検索から落とす副作用しかないため、意図的に対象外とした。
+（手抜きの「主要ページで足りる」ではなく、変更範囲に合わせた限定）
+
+## Phase 1（完了・本番は無傷）
+
+- [x] ロールバック先をハッシュ照合で確定
+- [x] `v2/` の中身をリポジトリのルートへ昇格（`git mv` で履歴を維持）
+  - `index.html` / `css/style.css` / `js/*.js`(7本) / `vendor/` / `assets/bgm.m4a`
+  - `v2/images/` は root `images/` と全ファイル同一だったため破棄
+  - 旧フラット版のHTML/CSS/JSは上書き（内容は git 履歴に残る）
+- [x] 公開ゲート設置: `index.html` に `<meta name="robots" content="noindex, nofollow">`
+      ＋ 解除手順をコメントで併記
+- [x] `check-release.sh` 作成 ＋ 逆向きテストで健全性を証明
+- [x] この手順書を作成
+
+## Phase 2（本番へ載せる・検索には出さない）★オーナー指示待ち
+
+```bash
+git push origin main
+# 伝播を待つ（GitHub Pagesのビルド完了まで30〜90秒）
+bash check-release.sh gated      # 全項目 ✓ になるまで次へ進まない
+```
+
+確認すること:
+- スクリプトが exit 0
+- オーナーが本番URLで実機確認（音・操作感・スマホ）
+
+## Phase 3（一般公開）★オーナー指示待ち
+
+1. `index.html` の robots を戻す:
+   `content="noindex, nofollow"` → `content="index, follow"`（ゲート用コメントも削除）
+2. 消し忘れ検査:
+   ```bash
+   grep -c 'name="robots" content="noindex' index.html   # → 0 であること
+   ```
+3. `git push origin main` → 伝播を待つ → `bash check-release.sh public` で全項目 ✓
+4. 公開後タスク（別スキル）:
+   - Google Search Console でインデックス登録をリクエスト（`gsc-index-request`）
+   - sitemap.xml は現状このサイトに無い。必要なら作成して送信（`gsc-sitemap-submit`）
+
+## スクリプトで検証できない・オーナーに委ねる項目
+
+| 項目 | 持ち主 | 状態 |
+|---|---|---|
+| **BGMの利用許諾**（`In a Sunny Day`。公開サイトでの配信可否） | オーナー | ⚠️ **未確認** |
+| 実機（iPhone/Android）でのタッチ操作・音量 | オーナー | Phase 2 で確認 |
+| BGM・効果音の音量バランスの最終判断 | オーナー | Phase 2 で確認 |
+| 3D描画の重さ（低スペック端末での体感） | オーナー | Phase 2 で確認 |
+
+## 記録
+
+- 2026-08-08 Phase 1 完了。本番は旧版のまま無傷。

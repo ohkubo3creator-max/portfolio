@@ -2,283 +2,121 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>大久保　翔啓 / Shokei Ohkubo — AI Development Portfolio</title>
-  <meta name="description" content="AIといっしょに、めんどうな作業を「自動で動くしくみ」に変えています。データ分析・機械学習から運用自動化まで、実際に動く成果物をまとめた大久保翔啓のポートフォリオ。" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'sha256-WZRJfWvsnNCPcxzZwvyhovnZGqhZaC+8gPGPRbx6wTk='; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self';" />
-  <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#fffaf4" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>大久保　翔啓 / Shokei Ohkubo — AI Development Island</title>
+  <meta name="description" content="無人島をあるいて宝箱をあけると、大久保翔啓の制作実績が見つかるポートフォリオ。データ分析・機械学習・AI自動化の作品を、3Dの島にかくしました。" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'self';" />
+  <!-- 公開ゲート（staged-release Phase 2）: 本番に載せたが検索には出さない状態。
+       Phase 3 で下の1行を content="index, follow" に戻すと一般公開になる。
+       消し忘れると永久に検索へ出ないので、bash check-release.sh public で必ず機械判定する。 -->
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#7ecdf5" />
 
   <!-- OGP -->
-  <meta property="og:title" content="大久保　翔啓 / Shokei Ohkubo — AI Development Portfolio" />
-  <meta property="og:description" content="AIといっしょに、仕事を「自動で動くしくみ」に。データ分析・機械学習・運用自動化の作品集。" />
+  <meta property="og:title" content="大久保　翔啓 / Shokei Ohkubo — AI Development Island" />
+  <meta property="og:description" content="無人島をあるいて宝箱をあけると制作実績が見つかる、3Dのポートフォリオ。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://ohkubo3creator-max.github.io/portfolio/" />
   <meta property="og:image" content="https://ohkubo3creator-max.github.io/portfolio/images/ogp.png" />
   <meta name="twitter:card" content="summary_large_image" />
 
-  <!-- Icons -->
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg" />
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
-
-  <!-- Performance: ヒーロー画像を優先取得 -->
-  <link rel="preload" as="image" href="images/work-sns-sheet-real.png" />
-  <link rel="preload" as="image" href="images/work-titanic-score.png" />
-
-  <link rel="stylesheet" href="css/style.css?v=20260627" />
-  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 
-  <!-- ===== NAV ===== -->
-  <nav>
-    <a href="#top" class="logo">大久保　翔啓<small class="en">AI DEVELOPMENT</small></a>
-    <ul class="en">
-      <li><a href="#top">Top</a></li>
-      <li><a href="#about">About</a></li>
-      <li><a href="#feature">Feature</a></li>
-      <li><a href="#works">Works</a></li>
-      <li><a href="#news">News</a></li>
-      <li><a href="#info">Info</a></li>
+  <canvas id="scene" aria-label="3Dの島。キャラクターを操作して作品をさがせます"></canvas>
+
+  <!-- ===== HUD ===== -->
+  <header id="hud-top">
+    <div id="brand">大久保 翔啓<span class="en">AI DEVELOPMENT ISLAND</span></div>
+    <div id="hud-right">
+      <button id="sound-btn" type="button" aria-pressed="true" aria-label="BGM・効果音のオン/オフ">🔊</button>
+      <button id="menu-btn" type="button" aria-haspopup="true" aria-expanded="false">☰ もくじ</button>
+    </div>
+  </header>
+
+  <!-- 近くの対象をしらべるボタン -->
+  <button id="prompt" type="button" hidden>
+    <span id="prompt-key">🔍</span><span id="prompt-label"></span>
+  </button>
+
+  <!-- タッチ用ジョイスティック -->
+  <div id="joystick" hidden aria-hidden="true">
+    <div id="joy-base"><div id="joy-knob"></div></div>
+  </div>
+
+  <!-- もくじ（あるかず全部見られる保険） -->
+  <nav id="menu" hidden aria-label="コンテンツ一覧"></nav>
+
+  <!-- モーダル -->
+  <div id="modal-root" hidden></div>
+
+  <!-- イントロ -->
+  <div id="intro">
+    <div class="intro-card">
+      <p class="intro-eyebrow">SHOKEI OHKUBO — PORTFOLIO</p>
+      <h1>ようこそ、SHOKEI ISLAND へ</h1>
+      <p class="intro-tag">AIで、動くしくみを。</p>
+      <p class="intro-lead">
+        無人島に ひっこしました。島のどこかにある<strong>宝箱</strong>には、
+        わたしの制作実績が はいっています。<br />
+        いえ・けいじばん・ポストも のぞいてみてください。
+      </p>
+      <p id="intro-note3d" hidden class="intro-warn">
+        ⚠️ この端末では3D表示ができないため、「もくじ」からすべての内容をご覧いただけます。
+      </p>
+      <div class="intro-btns">
+        <button id="intro-walk" type="button" class="btn primary">🏝 島をあるく</button>
+        <button id="intro-list" type="button" class="btn">📖 あるかずに一覧を見る</button>
+      </div>
+      <p class="intro-hint">
+        <span class="pc-only">WASD / 矢印キーで あるく ・ スペース / クリックで しらべる</span>
+        <span class="sp-only">画面ドラッグで あるく ・ タップで しらべる</span>
+      </p>
+      <p class="intro-hint">🔈 BGMと効果音が流れます（右上のボタンでいつでも消せます）</p>
+    </div>
+  </div>
+
+  <!-- ローディング -->
+  <div id="loader"><div class="spin"></div><p>島を じゅんび中…</p></div>
+
+  <!-- 検索エンジン・スクリーンリーダー向けの静的な内容一覧 -->
+  <aside id="static-content" class="visually-hidden">
+    <h1>大久保　翔啓 / Shokei Ohkubo — AI Development Portfolio</h1>
+    <p>AIで、動くしくみを。AIを使った自動化と、データ分析・機械学習の作品集。3Dの島を歩いて宝箱をあけると作品が見られます。すべての内容は「もくじ」メニューからも閲覧できます。</p>
+    <h2>作品</h2>
+    <ul>
+      <li>録音を議事録まで全部自動で — 6時間37分の録音を実処理・ローカル完結</li>
+      <li>精度が落ちた原因を突き止める — Kaggle S6E7 / 交差検証 macro-F1 0.9111→0.9125</li>
+      <li>202件を調べて空白地帯を見つける — Premiere UXPプラグインの技術選定</li>
+      <li>212シートの発行システムを移植 — Excel VBA → スプレッドシート+GAS</li>
+      <li>AI探索で機械部品を軽量化 — Sakana AB-MCTS × Fugu で約85%軽量化</li>
+      <li>Instagramのライバル調べを自動化 — 毎朝自動収集・スコア化</li>
+      <li>「伸びる動画」を機械学習で分析 — SHAPで効いている要素を可視化</li>
+      <li>タイタニック:生存率の可視化 — 特徴量の重要度・EDA</li>
+      <li>AIで生き残りを予測 — CatBoost / 交差検証0.8485・本番LB0.79665</li>
+      <li>ぷよぷよ風パズルゲーム — ブラウザで動くゲームを自作</li>
+      <li>会計freee連携・AI仕訳自動化 — 個人情報を送らない安全設計</li>
     </ul>
-  </nav>
-
-  <!-- ===== HERO ===== -->
-  <section id="top" class="hero-section">
-    <div class="hero-bg" aria-hidden="true">
-      <div class="hero-tile t1"><img src="images/work-sns-sheet-real.png" alt="" width="400" height="300" decoding="async" /></div>
-      <div class="hero-tile t2">📊</div>
-      <div class="hero-tile t3"><img src="images/work-titanic-score.png" alt="" width="400" height="300" decoding="async" /></div>
-      <div class="hero-tile t4">🤖</div>
-      <div class="hero-tile t5"><img src="images/work-shap.png" alt="" width="400" height="300" decoding="async" /></div>
-      <div class="hero-tile t6">🔄</div>
-      <div class="hero-tile t7">✨</div>
-      <div class="hero-tile t8"><img src="images/work-freee.png" alt="" width="400" height="300" decoding="async" /></div>
-      <div class="hero-tile t9"><img src="images/work-puzzle.png" alt="" width="400" height="300" decoding="async" /></div>
-      <div class="hero-tile t10"><img src="images/work-titanic-features.png" alt="" width="400" height="300" decoding="async" /></div>
-      <div class="hero-tile t11">⚙️</div>
-      <div class="hero-tile t12">💡</div>
-    </div>
-    <div class="hero-center">
-      <h1>AIで、動くしくみを。</h1>
-      <p class="en">SHOKEI OHKUBO — AI DEVELOPMENT PORTFOLIO</p>
-    </div>
-    <div class="scroll-hint en">SCROLL</div>
-  </section>
-
-  <!-- ===== ABOUT ===== -->
-  <section id="about">
-    <div class="sec-head fade">
-      <h2 class="en-title en">ABOUT</h2>
-      <p class="jp-title">わたしのこと</p>
-    </div>
-    <p class="lead fade">
-      はじめまして、大久保翔啓です。AIといっしょに、めんどうな作業を「自動で動くしくみ」に変えるのが好きです。<br />
-      とくに得意なのは、データを深く読み解く分析——「なぜ伸びるのか」「何が効いているのか」まで、数字で根拠を示します。<br />
-      わかったことは気軽に共有していきたいので、気になることがあれば、いつでも声をかけてください。
-    </p>
-    <div class="profile-grid">
-      <div class="profile fade">
-        <div class="avatar av1">📊</div>
-        <h3 class="en">DATA</h3>
-        <p class="role">数字とグラフで示す</p>
-        <p>「なぜ伸びるのか」「何が効いているのか」まで、データを深く掘り下げて分析します。見ただけで伝わる数字とグラフにして、根拠をはっきり示すのが得意です。</p>
-      </div>
-      <div class="profile fade">
-        <div class="avatar av2">🔄</div>
-        <h3 class="en">AUTOMATION</h3>
-        <p class="role">自動で回るようにする</p>
-        <p>一回きりの作業で終わらせず、毎日ひとりでに動くしくみにします。手を止めても回り続ける仕組みづくりが得意です。</p>
-      </div>
-      <div class="profile fade">
-        <div class="avatar av3">🤝</div>
-        <h3 class="en">WITH AI</h3>
-        <p class="role">AIと一緒につくる</p>
-        <p>AIを相棒にして、考えるところから作り上げるところまで一緒に進めます。アイデアを「実際に動くもの」にします。</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== FEATURE ===== -->
-  <section id="feature">
-    <div class="sec-head fade">
-      <h2 class="en-title en">FEATURE</h2>
-      <p class="jp-title">4つの強み</p>
-    </div>
-
-    <div class="feature-row fade">
-      <div class="feature-img fi1"><img src="images/work-sns-sheet-real.png" alt="競合リサーチを自動転記したスプレッドシート（アカウント名は黒塗り）" width="600" height="450" decoding="async" loading="lazy" /></div>
-      <div class="feature-text">
-        <p class="num en">FEATURE 01</p>
-        <h3>毎朝、競合リサーチを自動で</h3>
-        <p>ライバルのアカウント情報を毎朝自動で集めて、人気の度合いを点数にし、表（スプレッドシート）に書き込むところまで全部自動。急に伸びたアカウントを見つけ出すのも自動です。アカウント名は黒塗りで非公開にしています。</p>
-      </div>
-    </div>
-
-    <div class="feature-row reverse fade">
-      <div class="feature-img fi2"><img src="images/work-shap.png" alt="動画の伸びを予測するAIのSHAP分析グラフ" width="600" height="450" decoding="async" loading="lazy" /></div>
-      <div class="feature-text">
-        <p class="num en">FEATURE 02</p>
-        <h3>「伸びる動画」の条件を機械学習で分析</h3>
-        <p>どんな編集の動画が伸びるかを機械学習（AI）で予測し、SHAP（予測の理由の見える化）で効いている要素を分析。カットの速さ・大きな字幕・つかみの長さ・明るさが効果的だと分かりました。感覚ではなくデータで語れます。</p>
-      </div>
-    </div>
-
-    <div class="feature-row fade">
-      <div class="feature-img fi3"><img src="images/work-titanic-features.png" alt="タイタニック生存予測モデルの特徴量重要度と、性別・客室クラス別の生存率" width="600" height="450" decoding="async" loading="lazy" /></div>
-      <div class="feature-text">
-        <p class="num en">FEATURE 03</p>
-        <h3>機械学習の基礎を、手を動かして</h3>
-        <p>タイタニックの乗客データで「生き残るか」を予測。前処理から予測・答え合わせまで実装し、5分割の交差検証で平均0.8485、本番（Kaggle）スコア0.79665まで改善しました。FareやAge、性別・客室クラスなど「どの情報が効いたか」まで可視化しています。流行りものだけでなく、基礎を自分の手で固めています。</p>
-      </div>
-    </div>
-
-    <div class="feature-row reverse fade">
-      <div class="feature-img fi4"><img src="images/work-freee.png" alt="freee / MF会計と連携したAI仕訳自動化のデータフロー（個人情報はAIに送らない設計）" width="600" height="450" decoding="async" loading="lazy" /></div>
-      <div class="feature-text">
-        <p class="num en">FEATURE 04</p>
-        <h3>会計freeeと連携、AIで仕訳を自動化</h3>
-        <p>freee / マネーフォワード会計の明細を読み込み、1件ずつAIで勘定科目を判定 → 仕訳データを自動生成して登録まで。マイナンバー・口座番号・パスワードはAIに送らない「データフロー設計」で、機密情報を物理的にブロックしています。</p>
-        <p>その後さらに作り込み、レシートを指定フォルダに置くだけで自動記帳されるところまで到達。読み取りAIは「サブスクのClaude → 手元で動くAI → 従量課金API」の順に切り替える三段構えにして、毎月の追加費用がかからない設計にしました。精度が読みきれない手元AIの結果は自動登録せず必ず下書き止まりにするなど、AIの信頼度に応じて自動化の深さを変えています。セットアップ手順書つきの配布キットまで用意し、他の人がそのまま使える形にしました。</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== WORKS ===== -->
-  <section id="works">
-    <div class="sec-head fade">
-      <h2 class="en-title en">WORKS</h2>
-      <p class="jp-title">作ったもの</p>
-    </div>
-    <div class="works-grid">
-      <div class="work-card fade">
-        <img src="images/work-minutes.png" alt="録音から議事録までを自動化するパイプライン。6時間37分の録音を処理し幻覚候補75件を自動除外" width="400" height="400" decoding="async" loading="lazy" />
-        <div class="overlay">
-          <h4>録音を議事録まで全部自動で</h4>
-          <p>6時間37分の録音を実処理<br />長尺の暴走を分割で構造的に予防<br />ローカル完結・外部に送らない</p>
-        </div>
-      </div>
-      <div class="work-card fade">
-        <img src="images/work-kaggle-s6e7.png" alt="Kaggle Playground S6E7で7版を反復し、交差検証macro-F1を0.9111から0.9125へ改善した記録" width="400" height="400" decoding="async" loading="lazy" />
-        <div class="overlay">
-          <h4>精度が落ちた原因を突き止める</h4>
-          <p>Kaggle S6E7 / LightGBM<br />交差検証 macro-F1 0.9111→0.9125<br />退行をアブレーションで特定</p>
-        </div>
-      </div>
-      <div class="work-card fade">
-        <img src="images/work-oss-survey.png" alt="OSS202件を調査し、日本語の文節整形を解決済みのツールが0件だと特定した技術選定" width="400" height="400" decoding="async" loading="lazy" />
-        <div class="overlay">
-          <h4>202件を調べて空白地帯を見つける</h4>
-          <p>Premiere UXPプラグインの技術選定<br />202件を棚卸し→24件を精読<br />自作すべき領域を特定</p>
-        </div>
-      </div>
-      <div class="work-card fade">
-        <img src="images/work-excel-gas.png" alt="212シート・VBAマクロ15本のExcel発行システムをGoogleスプレッドシートとGASへ移植" width="400" height="400" decoding="async" loading="lazy" />
-        <div class="overlay">
-          <h4>212シートの発行システムを移植</h4>
-          <p>Excel VBA → スプレッドシート+GAS<br />マクロ15本を5メニューに集約<br />移植コストを最小化して1日で完了</p>
-        </div>
-      </div>
-      <a class="work-card fade" href="works/abmcts-bracket.html" target="_blank" rel="noopener noreferrer">
-        <img src="images/work-bracket.png" alt="AB-MCTS×Fuguで機械部品を軽量化した技術検証のまとめ" width="400" height="400" decoding="async" loading="lazy" />
-        <div class="overlay">
-          <h4>AI探索で機械部品を軽量化</h4>
-          <p>Sakana AB-MCTS × Fugu<br />制約内で約85%軽量化<br />クリックで詳細（インタラクティブ）</p>
-        </div>
-      </a>
-      <div class="work-card fade">
-        <img src="images/work-sns-sheet-real.png" alt="Instagram競合リサーチ自動化" width="400" height="400" decoding="async" loading="lazy" />
-        <div class="overlay">
-          <h4>Instagramのライバル調べを自動化</h4>
-          <p>毎朝10アカウントを自動収集・スコア化<br />→ スプレッドシートへ自動転記</p>
-        </div>
-      </div>
-      <div class="work-card fade">
-        <img src="images/work-shap.png" alt="伸びる動画をAIで分析" width="400" height="400" decoding="async" loading="lazy" />
-        <div class="overlay">
-          <h4>「伸びる動画」を機械学習で分析</h4>
-          <p>機械学習・SHAP / 動画編集の特徴量<br />テンポ・字幕・つかみ・明るさが効く</p>
-        </div>
-      </div>
-      <div class="work-card fade">
-        <img src="images/work-titanic-features.png" alt="タイタニックの特徴量重要度と性別・客室クラス別の生存率" width="400" height="400" decoding="async" loading="lazy" />
-        <div class="overlay">
-          <h4>タイタニック:生存率の可視化</h4>
-          <p>特徴量の重要度・EDA<br />性別・客室クラス別の生存率</p>
-        </div>
-      </div>
-      <div class="work-card fade">
-        <img src="images/work-titanic-score.png" alt="AIで生き残りを予測（交差検証0.8485・本番LB0.79665へ改善）" width="400" height="400" decoding="async" loading="lazy" />
-        <div class="overlay">
-          <h4>AIで生き残りを予測</h4>
-          <p>CatBoost / 27特徴量・5分割検証<br />交差検証0.8485・本番LB0.79665</p>
-        </div>
-      </div>
-      <div class="work-card fade">
-        <img src="images/work-puzzle.png" alt="自作のぷよぷよ風パズルゲーム" width="400" height="400" decoding="async" loading="lazy" />
-        <div class="overlay">
-          <h4>ぷよぷよ風パズルゲーム</h4>
-          <p>ブラウザで動くゲームを自作<br />連鎖・スコア・レベル・NEXT実装</p>
-        </div>
-      </div>
-      <div class="work-card fade">
-        <img src="images/work-freee-sq.png" alt="freeeと連携したAI仕訳自動化システム" width="400" height="400" decoding="async" loading="lazy" />
-        <div class="overlay">
-          <h4>会計freee連携・AI仕訳自動化</h4>
-          <p>Claude APIで勘定科目を判定<br />個人情報を送らない安全設計</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== NEWS ===== -->
-  <section id="news">
-    <div class="sec-head fade">
-      <h2 class="en-title en">NEWS</h2>
-      <p class="jp-title">お知らせ</p>
-    </div>
-    <ul class="news-list fade">
-      <li><span class="news-date en">2026.07.22</span><span>録音から議事録までを自動化するパイプラインを作品に追加しました</span></li>
-      <li><span class="news-date en">2026.07.18</span><span>AI仕訳の自動化を作り込み、フォルダに置くだけで記帳される配布キットまで用意しました</span></li>
-      <li><span class="news-date en">2026.07.12</span><span>Excel 212シートの発行システムをスプレッドシート＋GASへ移植した事例を追加しました</span></li>
-      <li><span class="news-date en">2026.07.11</span><span>Kaggle Playground S6E7で7版を反復し、精度が落ちた原因の特定過程を作品に追加しました</span></li>
-      <li><span class="news-date en">2026.07.07</span><span>OSS 202件の調査にもとづく技術選定を作品に追加しました</span></li>
-      <li><span class="news-date en">2026.06.27</span><span>Sakana AIのAB-MCTS×Fuguで機械部品を軽量化する技術検証を作品に追加しました</span></li>
-      <li><span class="news-date en">2026.06.14</span><span>freee / MF会計と連携したAI仕訳自動化システムを作品に追加しました</span></li>
-      <li><span class="news-date en">2026.06.14</span><span>ポートフォリオサイトをこのデザインにリニューアルしました</span></li>
-      <li><span class="news-date en">2026.06.12</span><span>タイタニックの分析（可視化・AI予測）を作品に追加しました</span></li>
-      <li><span class="news-date en">2026.06.09</span><span>「伸びる動画」のAI分析（SHAP）を作品に追加しました</span></li>
-      <li><span class="news-date en">2026.06.09</span><span>Instagram競合リサーチの自動化を公開しました</span></li>
+    <h2>リンク</h2>
+    <ul>
+      <li><a href="/portfolio/works/abmcts-bracket.html">AB-MCTS×Fugu 技術検証の詳細</a></li>
+      <li><a href="https://note.com/ai_lab_sho719">note</a></li>
+      <li><a href="https://github.com/ohkubo3creator-max/portfolio">GitHub</a></li>
+      <li><a href="mailto:ohkubo3creator@gmail.com">ohkubo3creator@gmail.com</a></li>
     </ul>
-  </section>
+  </aside>
 
-  <!-- ===== INFO ===== -->
-  <section id="info">
-    <div class="sec-head fade">
-      <h2 class="en-title en">INFO</h2>
-      <p class="jp-title">概要</p>
+  <noscript>
+    <div class="noscript-box">
+      <p>このポートフォリオは JavaScript で動く3Dの島です。JavaScriptを有効にしてご覧ください。</p>
+      <p>作品の概要: 議事録自動化 / Kaggle / OSS調査 / Excel移植 / AB-MCTS×Fugu / Instagram自動化 / SHAP分析 / タイタニック / パズルゲーム / freee連携AI仕訳。</p>
+      <p><a href="https://note.com/ai_lab_sho719">note</a> ・ <a href="https://github.com/ohkubo3creator-max/portfolio">GitHub</a> ・ <a href="mailto:ohkubo3creator@gmail.com">メール</a></p>
     </div>
-    <table class="info-table fade">
-      <tr><th class="en">NAME</th><td>大久保　翔啓 / Shokei Ohkubo — AI Development Portfolio</td></tr>
-      <tr><th class="en">FOCUS</th><td>AIを使った自動化と、データ分析・機械学習</td></tr>
-      <tr><th class="en">STACK</th><td>Claude Code / Python / pandas・scikit-learn・LightGBM・CatBoost / Whisper（音声認識） / Next.js・TypeScript / Google Apps Script / HTML・CSS・JavaScript</td></tr>
-      <tr><th class="en">DOING</th><td>AI開発を学びながら、実際に動くものを制作中</td></tr>
-      <tr><th class="en">NOTE</th><td><a href="https://note.com/ai_lab_sho719" target="_blank" rel="noopener noreferrer">note.com/ai_lab_sho719</a>　非エンジニアが悩んだこと・うまくいったこと・失敗したことを、包み隠さず書いています</td></tr>
-      <tr><th class="en">CONTACT</th><td><a href="mailto:ohkubo3creator@gmail.com">ohkubo3creator@gmail.com</a></td></tr>
-    </table>
-  </section>
+  </noscript>
 
-  <!-- ===== FOOTER ===== -->
-  <footer>
-    <p class="f-logo">大久保　翔啓</p>
-    <div class="f-links en">
-      <a href="mailto:ohkubo3creator@gmail.com">Email</a>
-      <a href="https://note.com/ai_lab_sho719" target="_blank" rel="noopener noreferrer">note</a>
-      <a href="https://github.com/ohkubo3creator-max/portfolio" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </div>
-    <p class="copy en">© <span id="year"></span> 大久保　翔啓 — AI Development Portfolio</p>
-  </footer>
-
-  <script src="js/main.js?v=20260621"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
