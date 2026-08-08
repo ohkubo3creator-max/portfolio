@@ -3,8 +3,8 @@
 // - BGM: assets/bgm.m4a（1ループ202.72秒に切り出し済み）を<audio loop>で
 //   ストリーミング再生し、WebAudioのバスへ接続（音量・ミュート統合）。
 //   読み込みに失敗したときだけシンセBGMにフォールバックする
-// - 環境音: 波のノイズ＋ときどきカモメ（シンセ合成）
 // - 効果音: 宝箱/ドア/ポップ/紙めくり/足音/接近チャイム（シンセ合成）
+// ※ 波・カモメの環境音は「ゴー」というノイズが耳障りなため廃止した
 // 自動再生ポリシーのため、最初のユーザー操作(unlock)後に鳴り始める
 // ================================================================
 
@@ -17,7 +17,6 @@ export class IslandAudio {
     this.enabled = localStorage.getItem(STORE_KEY) !== "0";
     this.unlocked = false;
     this._schedTimer = null;
-    this._gullTimer = null;
   }
 
   // 最初のユーザー操作で呼ぶ（ここでしかAudioContextを作らない）
@@ -34,13 +33,10 @@ export class IslandAudio {
     this.master.gain.value = 0.5;
     this.master.connect(this.ctx.destination);
 
-    this.bgmBus = this._gain(0.4, this.master);
+    this.bgmBus = this._gain(0.72, this.master);
     this.sfxBus = this._gain(0.85, this.master);
-    this.ambBus = this._gain(0.06, this.master);
 
-    this._startAmbience();
     this._startBgm();
-    this._scheduleGull();
 
     if (!this.enabled) this.ctx.suspend();
     // 裏タブでは止める（enabled時のみ復帰）
@@ -118,7 +114,7 @@ export class IslandAudio {
     src.start(when);
   }
 
-  // 周波数が滑る音（ポップ・カモメ用）
+  // 周波数が滑る音（ポップ・クローズ用）
   _glide(f1, f2, when, dur, gain, bus, type = "sine") {
     const ctx = this.ctx;
     const osc = ctx.createOscillator();
@@ -180,52 +176,6 @@ export class IslandAudio {
     }
   }
 
-  // ---------------- 波の環境音 ----------------
-  _startAmbience() {
-    const ctx = this.ctx;
-    const len = ctx.sampleRate * 3;
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    let last = 0;
-    for (let i = 0; i < len; i++) {
-      // ざらつきを抑えたブラウンノイズ
-      last = (last + (Math.random() * 2 - 1) * 0.02) * 0.998;
-      d[i] = last * 6;
-    }
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.loop = true;
-    const lp = ctx.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 420;
-    // 寄せては返すゆらぎ
-    const swell = ctx.createGain();
-    swell.gain.value = 0.5;
-    const lfo = ctx.createOscillator();
-    lfo.frequency.value = 0.12;
-    const lfoGain = ctx.createGain();
-    lfoGain.gain.value = 0.35;
-    lfo.connect(lfoGain);
-    lfoGain.connect(swell.gain);
-    src.connect(lp);
-    lp.connect(swell);
-    swell.connect(this.ambBus);
-    src.start();
-    lfo.start();
-  }
-
-  _scheduleGull() {
-    const next = 18000 + Math.random() * 17000;
-    this._gullTimer = setTimeout(() => {
-      if (this.ctx && this.enabled && !document.hidden) {
-        const t = this.ctx.currentTime + 0.05;
-        this._glide(1350, 880, t, 0.3, 0.035, this.ambBus);
-        this._glide(1250, 820, t + 0.42, 0.34, 0.03, this.ambBus);
-      }
-      this._scheduleGull();
-    }, next);
-  }
-
   // ---------------- BGM ----------------
   // 本命: assets/bgm.m4a をループ再生（1ループぶんに切り出し済みなので
   // <audio loop> でも継ぎ目は内容が連続する）。失敗したらシンセにフォールバック
@@ -250,7 +200,7 @@ export class IslandAudio {
 
   // ---------------- フォールバックBGM（シンセの8小節ループ） ----------------
   _startSynthBgm() {
-    const bus = this._gain(0.38, this.bgmBus); // ファイルBGM基準のバス音量に合わせて下げる
+    const bus = this._gain(0.28, this.bgmBus); // ファイルBGM基準のバス音量に合わせて下げる
     const BPM = 96;
     const beat = 60 / BPM;
     const loopBeats = 32;
