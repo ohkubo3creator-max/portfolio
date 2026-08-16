@@ -6,6 +6,7 @@ import { WORKS, ABOUT, NEWS, INFO, NOTE, PLAY, HIRE, TRUST, MENU_SECTIONS } from
 
 export function initUI({ onActivate, onModalClosed, onUi }) {
   const menuBtn = document.getElementById("menu-btn");
+  const brandBtn = document.getElementById("brand");
   const menu = document.getElementById("menu");
   const modalRoot = document.getElementById("modal-root");
   const promptEl = document.getElementById("prompt");
@@ -50,18 +51,24 @@ export function initUI({ onActivate, onModalClosed, onUi }) {
     menu.appendChild(foot);
   }
 
+  // 左上の名前と「☰ 一覧」は同じ操作。名前を押しても反応が返るようにしている
+  function setExpanded(v) {
+    for (const b of [menuBtn, brandBtn]) b.setAttribute("aria-expanded", String(v));
+  }
   function openMenu() {
     menu.hidden = false;
-    menuBtn.setAttribute("aria-expanded", "true");
+    setExpanded(true);
     onUi?.("menu");
   }
   function closeMenu() {
     if (menu.hidden) return;
     menu.hidden = true;
-    menuBtn.setAttribute("aria-expanded", "false");
+    setExpanded(false);
     onUi?.("menu");
   }
-  menuBtn.addEventListener("click", () => (menu.hidden ? openMenu() : closeMenu()));
+  const toggleMenu = () => (menu.hidden ? openMenu() : closeMenu());
+  menuBtn.addEventListener("click", toggleMenu);
+  brandBtn.addEventListener("click", toggleMenu);
 
   // ---------- イントロ ----------
   document.getElementById("intro-walk").addEventListener("click", () => {

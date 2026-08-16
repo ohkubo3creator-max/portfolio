@@ -58,7 +58,20 @@ html, body {
   pointer-events: none;
   z-index: 30;
 }
+#hud-left {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+  min-width: 0;
+}
 #brand {
+  /* 押せることが伝わるように、見た目はラベルのままボタンにしている */
+  font-family: var(--font);
+  color: var(--brown);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s;
   background: var(--cream);
   border: 2px solid var(--line);
   border-radius: 999px;
@@ -68,6 +81,7 @@ html, body {
   font-size: 0.95rem;
   pointer-events: auto;
 }
+#brand:hover { transform: scale(1.04); }
 #brand .en {
   display: block;
   font-size: 0.58rem;
@@ -95,6 +109,7 @@ html, body {
 #sound-btn:hover { transform: scale(1.08); }
 #menu-btn {
   pointer-events: auto;
+  min-height: 44px;
   background: var(--acc);
   color: #fff;
   border: none;
@@ -172,7 +187,7 @@ html, body {
 #menu {
   position: fixed;
   top: calc(64px + env(safe-area-inset-top));
-  right: max(14px, env(safe-area-inset-right));
+  left: max(14px, env(safe-area-inset-left));
   z-index: 40;
   width: min(88vw, 360px);
   max-height: calc(100vh - 110px - env(safe-area-inset-top));
