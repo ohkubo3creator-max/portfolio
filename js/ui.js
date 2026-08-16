@@ -2,7 +2,7 @@
 // 2D UI: もくじメニュー / モーダル / イントロ / しらべるプロンプト
 // 3Dを歩かなくても、ここから全コンテンツへ直接たどり着ける
 // ================================================================
-import { WORKS, ABOUT, NEWS, INFO, NOTE, PLAY, MENU_SECTIONS } from "./data.js";
+import { WORKS, ABOUT, NEWS, INFO, NOTE, PLAY, HIRE, TRUST, MENU_SECTIONS } from "./data.js";
 
 export function initUI({ onActivate, onModalClosed, onUi }) {
   const menuBtn = document.getElementById("menu-btn");
@@ -71,6 +71,11 @@ export function initUI({ onActivate, onModalClosed, onUi }) {
     intro.hidden = true;
     openMenu();
   });
+  // 発注者はここから入る。島を歩かずに要件と実績と連絡先へ到達できる
+  document.getElementById("intro-hire").addEventListener("click", () => {
+    intro.hidden = true;
+    onActivate("hire", { via: "menu" });
+  });
 
   // ---------- モーダル ----------
   function el(tag, cls, text) {
@@ -118,6 +123,40 @@ export function initUI({ onActivate, onModalClosed, onUi }) {
     card.appendChild(nav);
   }
 
+  // 発注者が最初に見るブロック。島を歩かなくてもここで判断できるようにする
+  function buildHireModal(card) {
+    card.appendChild(el("p", "modal-eyebrow", "FOR CLIENTS"));
+    card.appendChild(el("h2", null, HIRE.title));
+    card.appendChild(el("p", "modal-body", HIRE.lead));
+    for (const block of [HIRE.canDo, HIRE.results]) {
+      card.appendChild(el("h3", "play-h", block.h));
+      const ul = el("ul", "modal-lines");
+      for (const t of block.items) ul.appendChild(el("li", null, t));
+      card.appendChild(ul);
+    }
+    card.appendChild(el("h3", "play-h", HIRE.policy.h));
+    card.appendChild(el("p", "modal-body", HIRE.policy.text));
+    card.appendChild(el("p", "modal-note", HIRE.note));
+    card.appendChild(linkBtn(HIRE.cta.label, HIRE.cta.href));
+    const more = el("button", "nav-btn", "🔒 機密情報の扱い／進め方を見る");
+    more.type = "button";
+    more.addEventListener("click", () => onActivate("trust", { via: "nav" }));
+    card.appendChild(more);
+  }
+
+  function buildTrustModal(card) {
+    card.appendChild(el("p", "modal-eyebrow", "TRUST"));
+    card.appendChild(el("h2", null, TRUST.title));
+    for (const sec of TRUST.sections) {
+      card.appendChild(el("h3", "play-h", sec.h));
+      const ul = el("ul", "modal-lines");
+      for (const t of sec.items) ul.appendChild(el("li", null, t));
+      card.appendChild(ul);
+    }
+    card.appendChild(el("p", "modal-note", TRUST.note));
+    card.appendChild(linkBtn(TRUST.cta.label, TRUST.cta.href));
+  }
+
   function buildAboutModal(card) {
     card.appendChild(el("p", "modal-eyebrow", "ABOUT"));
     card.appendChild(el("h2", null, ABOUT.title));
@@ -160,6 +199,19 @@ export function initUI({ onActivate, onModalClosed, onUi }) {
     const links = el("div", "link-row");
     for (const l of INFO.links) links.appendChild(linkBtn(l.label, l.href, l.external));
     card.appendChild(links);
+    if (INFO.refLinks?.length) {
+      card.appendChild(el("h3", "play-h", "参考リンク"));
+      const refs = el("ul", "ref-links");
+      for (const l of INFO.refLinks) {
+        const li = el("li");
+        const a = el("a", null, l.label);
+        a.href = l.href;
+        if (l.external) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+        li.appendChild(a);
+        refs.appendChild(li);
+      }
+      card.appendChild(refs);
+    }
   }
 
   function buildNoteModal(card) {
@@ -198,6 +250,8 @@ export function initUI({ onActivate, onModalClosed, onUi }) {
 
     const work = WORKS.find((w) => w.id === id);
     if (work) buildWorkModal(work, card);
+    else if (id === "hire") buildHireModal(card);
+    else if (id === "trust") buildTrustModal(card);
     else if (id === "about") buildAboutModal(card);
     else if (id === "news") buildNewsModal(card);
     else if (id === "info") buildInfoModal(card);
