@@ -1,5 +1,5 @@
 // ================================================================
-// 2D UI: もくじメニュー / モーダル / イントロ / しらべるプロンプト
+// 2D UI: 一覧メニュー / モーダル / イントロ / しらべるプロンプト
 // 3Dを歩かなくても、ここから全コンテンツへ直接たどり着ける
 // ================================================================
 import { WORKS, ABOUT, NEWS, INFO, NOTE, PLAY, HIRE, TRUST, MENU_SECTIONS } from "./data.js";
@@ -14,7 +14,7 @@ export function initUI({ onActivate, onModalClosed, onUi }) {
 
   let modalOpenId = null;
 
-  // ---------- もくじメニュー ----------
+  // ---------- 一覧メニュー ----------
   for (const section of MENU_SECTIONS) {
     const h = document.createElement("h3");
     h.textContent = section.h;
@@ -75,6 +75,11 @@ export function initUI({ onActivate, onModalClosed, onUi }) {
   document.getElementById("intro-hire").addEventListener("click", () => {
     intro.hidden = true;
     onActivate("hire", { via: "menu" });
+  });
+  // カードの外側をタップしたら「島をあるく」と同じ扱いで閉じる
+  // （スマホでカードが画面を覆うため、外周をタップして島へ入れるようにする）
+  intro.addEventListener("click", (e) => {
+    if (e.target === intro) intro.hidden = true;
   });
 
   // ---------- モーダル ----------

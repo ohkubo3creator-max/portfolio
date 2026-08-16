@@ -168,7 +168,7 @@ html, body {
   box-shadow: var(--shadow);
 }
 
-/* ===== もくじメニュー ===== */
+/* ===== 一覧メニュー ===== */
 #menu {
   position: fixed;
   top: calc(64px + env(safe-area-inset-top));
@@ -505,7 +505,7 @@ html, body {
   }
 }
 
-/* もくじの © 表記 */
+/* 一覧メニューの © 表記 */
 .menu-foot {
   margin-top: 12px;
   padding-top: 10px;

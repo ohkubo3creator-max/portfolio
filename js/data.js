@@ -385,11 +385,10 @@ export const PLAY = {
       ],
     },
   ],
-  footer: "あるくのが面倒なときは、右上の「もくじ」からぜんぶ直接ひらけます。",
+  footer: "あるくのが面倒なときは、右上の「一覧」からぜんぶ直接ひらけます。",
 };
 
-// メニュー（もくじ）の構成
-// メニュー（もくじ）の構成。発注者が最初に見る順に並べる
+// 一覧メニューの構成。発注者が最初に見る順に並べる
 const HIRE_WORK_IDS = [
   "work-minutes", "work-insta", "work-freee",
   "work-excel", "work-client-fullstack", "work-video-ai",
