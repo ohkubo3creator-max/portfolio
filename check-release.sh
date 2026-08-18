@@ -16,11 +16,10 @@ CANONICAL_BASE="https://ohkubo3creator-max.github.io/portfolio"
 # 新版にしか無いパス（3D版の依存。旧フラット版には存在しない）
 NEW_MARKER_PATH="/vendor/three.module.min.js"
 PAGES=( "/" "/works/abmcts-bracket.html" )
-# noindex ゲートの対象。今回の移行で中身が変わるのはトップだけで、
-# works/abmcts-bracket.html は 2026-06-27 から公開・インデックス済みのまま一切変更しない。
-# ここにゲートを掛けると、無関係なページを一時的に検索から落とす副作用しかないため対象外とする。
-# （＝「主要ページで足りる」という手抜きではなく、変更範囲に合わせた意図的な限定）
-NOINDEX_PAGES=( "/" )
+# noindex の検査対象。2026-08-16 にオーナー方針が「URLを知っている人だけが見られる」
+# 状態へ変わったため、トップと作品詳細の両方を対象にする。片方だけ検索に残ると
+# そこから全体へ辿れてしまい、方針が成立しないため。
+NOINDEX_PAGES=( "/" "/works/abmcts-bracket.html" )
 # 新版の本体アセット（欠けると島が起動しない）
 ASSETS=( "/js/main.js" "/js/world.js" "/js/character.js" "/js/controls.js" "/js/ui.js" \
          "/js/data.js" "/js/audio.js" "/css/style.css" "/assets/bgm.m4a" \

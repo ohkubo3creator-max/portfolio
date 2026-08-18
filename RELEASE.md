@@ -125,3 +125,23 @@ bash check-release.sh gated      # 全項目 ✓ になるまで次へ進まな�
 
 - `sitemap.xml` が存在しない（旧版から一貫して無い）。Search Console へ登録するなら作成する。
 - 実機（iPhone/Android）での操作感・音量・3Dの重さは、オーナー確認に委ねている。
+
+## 2026-08-16 「URLを知っている人だけが見られる」状態へ変更
+
+オーナー方針の変更により、検索結果に出さない運用へ切り替えた（公開停止ではない。
+URLを知っていれば誰でも従来どおり閲覧できる）。
+
+- `index.html` と `works/abmcts-bracket.html` の robots を `noindex, nofollow` に
+- **robots.txt での遮断はあえて行わない。** Disallow するとクローラが noindex を
+  読めなくなり、被リンク経由でURLだけが検索結果に残る可能性がある。
+  クロールは許可したまま noindex を返すのが正しい消し方
+- `check-release.sh` の `NOINDEX_PAGES` に作品詳細ページを追加。以後この状態の
+  検証は `bash check-release.sh gated` を使う（`public` は不合格になるのが正しい）
+
+### 反映までの注意
+既にインデックス済みのため、検索結果から消えるまでには次のクロールを待つ必要がある。
+急ぐ場合は Google Search Console の「削除」→「一時的に削除」を併用する。
+
+### この方針では防げないこと
+- URLを知っている人・リンクを踏んだ人は閲覧できる（パスワード保護ではない）
+- GitHubリポジトリが公開のため、リポジトリ経由でURLに到達しうる
