@@ -89,8 +89,12 @@ top=$(get_body "/")
 if [ -z "$top" ]; then
   bad "トップHTMLを取得できず（以降の本文判定は不能）"
 else
-  printf '%s' "$top" | grep -q "AI Development Island" \
-    && ok "トップが新版のtitle" || bad "トップが旧版のまま（title不一致）"
+  # 同じ理由（SIGPIPE + pipefail）でパイプを使わない
+  if [[ "$top" == *"AI Development Island"* ]]; then
+    ok "トップが新版のtitle"
+  else
+    bad "トップが旧版のまま（title不一致）"
+  fi
 fi
 
 echo "── 2. 全ページの応答"
@@ -127,7 +131,10 @@ for p in "${PAGES[@]}"; do
   b=$(get_body "$p")
   if [ -z "$b" ]; then bad "$p → HTML未取得のため判定不能"; continue; fi
   for m in "${MUST_CONTAIN[@]}"; do
-    printf '%s' "$b" | grep -Fq "$m" && ok "$p: $m" || bad "$p: $m が無い"
+    # grep -q は一致した瞬間に終了するため、大きなHTMLを流すと printf が SIGPIPE で死に、
+    # set -o pipefail の下ではパイプライン全体が失敗＝「無い」と誤判定される
+    # （242KBのページで実際に踏んだ）。パイプを使わず bash の部分一致で判定する。
+    if [[ "$b" == *"$m"* ]]; then ok "$p: $m"; else bad "$p: $m が無い"; fi
   done
 done
 
