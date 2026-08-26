@@ -10,11 +10,31 @@
 
 const STORE_KEY = "shokei-island-sound";
 
+// localStorage はプライバシー設定によってアクセス自体が例外になる。
+// 読み書きとも失敗しても既定値で動き続ける。
+function readEnabled() {
+  try {
+    return localStorage.getItem(STORE_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
+function writeEnabled(v) {
+  try {
+    localStorage.setItem(STORE_KEY, v ? "1" : "0");
+  } catch {
+    /* 保存できなくても、このセッション中の音の状態は保つ */
+  }
+}
+
 export class IslandAudio {
   constructor() {
     this.ctx = null;
     this.master = null;
-    this.enabled = localStorage.getItem(STORE_KEY) !== "0";
+    // ストレージを拒否する設定（Chrome「サイトデータをすべてブロック」等）では
+    // getItem 自体が SecurityError を投げる。ここで落とすとモジュール初期化が止まり、
+    // 一覧メニュー（＝島を歩かなくても全部読める保険）ごと死ぬため必ず握る。
+    this.enabled = readEnabled();
     this.unlocked = false;
     this._schedTimer = null;
   }
@@ -54,7 +74,7 @@ export class IslandAudio {
 
   toggle() {
     this.enabled = !this.enabled;
-    localStorage.setItem(STORE_KEY, this.enabled ? "1" : "0");
+    writeEnabled(this.enabled);
     if (this.ctx) {
       if (this.enabled) {
         this.ctx.resume();

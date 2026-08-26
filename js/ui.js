@@ -14,6 +14,7 @@ export function initUI({ onActivate, onModalClosed, onUi }) {
   const intro = document.getElementById("intro");
 
   let modalOpenId = null;
+  let lastFocused = null; // モーダルを開く直前にフォーカスしていた要素
 
   // ---------- 一覧メニュー ----------
   for (const section of MENU_SECTIONS) {
@@ -27,7 +28,9 @@ export function initUI({ onActivate, onModalClosed, onUi }) {
       btn.type = "button";
       if (item.img) {
         const img = document.createElement("img");
-        img.src = item.img;
+        // 40px表示に原寸を落とすと一覧を開くだけで1.5MB取得していたため、
+        // 80pxのサムネを使う（thumb が無い項目は従来どおり本体にフォールバック）
+        img.src = item.thumb || item.img;
         img.alt = "";
         img.loading = "lazy";
         img.width = 40;
@@ -114,6 +117,11 @@ export function initUI({ onActivate, onModalClosed, onUi }) {
     img.src = work.img;
     img.alt = work.alt;
     img.className = "modal-img";
+    // 寸法が無いと読み込み完了の瞬間に本文が押し下げられる（CLS）。
+    // 実寸は作品ごとに違うが、CSSで width:100%/height:auto にしているので
+    // 比率さえ合っていれば場所取りとして機能する。
+    img.width = work.imgW || 800;
+    img.height = work.imgH || 800;
     card.appendChild(img);
     const ul = el("ul", "modal-lines");
     for (const line of work.lines) ul.appendChild(el("li", null, line));
@@ -254,6 +262,8 @@ export function initUI({ onActivate, onModalClosed, onUi }) {
     const card = el("div", "modal-card");
     card.setAttribute("role", "dialog");
     card.setAttribute("aria-modal", "true");
+    // 名前の無いダイアログは支援技術に「ダイアログ」としか読まれない。
+    // 中身を組んだ後で h2 に id を振り、aria-labelledby で結ぶ（下部で実施）。
     const closeBtn = el("button", "close-btn", "✕");
     closeBtn.type = "button";
     closeBtn.setAttribute("aria-label", "とじる");
@@ -273,7 +283,35 @@ export function initUI({ onActivate, onModalClosed, onUi }) {
     modalRoot.appendChild(scrim);
     modalRoot.appendChild(card);
     modalOpenId = id;
+
+    // 見出しをダイアログの名前にする
+    const heading = card.querySelector("h2");
+    if (heading) {
+      heading.id = `modal-title-${id}`;
+      card.setAttribute("aria-labelledby", heading.id);
+    }
+
+    // 開く前のフォーカス位置を覚えておき、閉じたら必ずそこへ戻す
+    lastFocused = document.activeElement;
     closeBtn.focus({ preventScroll: true });
+
+    // Tab がモーダルの外（背後のHUDや静的コンテンツ）へ抜けないよう輪にする
+    card.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab") return;
+      const items = card.querySelectorAll(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
   }
 
   function closeModalNow(notify) {
@@ -282,6 +320,13 @@ export function initUI({ onActivate, onModalClosed, onUi }) {
     modalOpenId = null;
     modalRoot.hidden = true;
     modalRoot.innerHTML = "";
+    // 閉じた後にフォーカスが body へ飛ぶと、キーボード操作の位置を見失う。
+    // 元の要素が消えている・隠れている場合（3Dの「しらべる」ボタン経由など）は
+    // 常に見えている「一覧」ボタンへ逃がす。
+    const visible = (el) => el && document.contains(el) && el.offsetParent !== null;
+    const back = visible(lastFocused) ? lastFocused : menuBtn;
+    lastFocused = null;
+    if (back) back.focus({ preventScroll: true });
     if (notify) onModalClosed(closedId);
   }
   function closeModal() {

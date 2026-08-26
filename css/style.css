@@ -6,9 +6,14 @@
   --cream: #fff8ec;
   --cream2: #fdf3e0;
   --brown: #5b4632;
-  --brown-light: #96826b;
+  /* 2026-08-16 WCAG AA 対応で暗くした。旧 #96826b は cream 上 3.49:1 で 4.5:1 に届かず。
+     新 #7e6d5a は cream 上 4.71:1 / cream2 上 4.52:1（色相・彩度は維持）。 */
+  --brown-light: #7e6d5a;
   --line: #ead9bd;
-  --acc: #ea6224;
+  /* 2026-08-16 WCAG AA 対応で暗くした。旧 #ea6224 は白文字ボタンで 3.35:1、
+     cream 上の小さな見出しで 3.17:1 と、いずれも 4.5:1 未満だった。
+     新 #c14913 は 白文字上 4.96:1 / cream 上 4.70:1 / cream2 上 4.51:1（色相維持）。 */
+  --acc: #c14913;
   --leaf: #58b64c;
   --sky: #7ecdf5;
   --radius: 18px;
@@ -489,6 +494,26 @@ html, body {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+/* この中のリンクはタブ順に残るため、フォーカスされたら見える位置へ出す。
+   出さないと「見えないのにフォーカスが飛ぶ」状態になる。 */
+.visually-hidden:focus-within {
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top));
+  left: 8px;
+  width: auto;
+  height: auto;
+  max-width: min(92vw, 560px);
+  max-height: 70vh;
+  overflow: auto;
+  clip: auto;
+  white-space: normal;
+  z-index: 90;
+  background: var(--cream);
+  border: 2px solid var(--acc);
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+}
 .noscript-box {
   position: fixed;
   inset: 0;
@@ -504,13 +529,16 @@ html, body {
   #brand { font-size: 0.82rem; padding: 7px 14px; }
   #menu-btn { padding: 10px 16px; font-size: 0.88rem; }
   .modal-card { padding: 20px 16px; }
-  .intro-card { padding: 26px 20px; }
-  .intro-card h1 { font-size: 1.25rem; }
+  /* .intro-card / .intro-card h1 はここに書いても、後段の
+     「@media (max-width: 560px), (max-height: 780px)」で必ず上書きされて
+     一度も効かなかったため削除した。イントロの縮小指定はそちらに集約している。 */
 }
 
 @media (prefers-reduced-motion: reduce) {
   #prompt, .modal-card, .intro-card { animation: none; }
   .btn, #menu-btn { transition: none; }
+  /* 回り続けるスピナーも止める（動きを減らす設定の趣旨に反するため） */
+  .spin { animation: none; border-top-color: var(--line); }
 }
 
 /* タッチ端末ではプロンプトを親指の操作域より上へ（ジョイスティックと重ねない） */

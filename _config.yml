@@ -1,0 +1,11 @@
+# GitHub Pages(Jekyll) の配信対象から除外するファイル。
+# これらはリポジトリには残すが、https://…/portfolio/ 配下では 404 にする。
+# 理由: 運用手順・営業方針・判定スクリプトが本番オリジンで読める状態だったため
+#       （.md / .sh には noindex メタを書けず、検索避けも効かない）。
+# 検証: bash check-release.sh gated の「内部ファイル・旧パスの漏れ」で 404 を機械判定する。
+exclude:
+  - RELEASE.md
+  - PORTFOLIO_BRIEF.md
+  - README.md
+  - check-release.sh
+  - _config.yml

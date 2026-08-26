@@ -13,8 +13,14 @@ const canvas = document.getElementById("scene");
 const loader = document.getElementById("loader");
 
 // ---------- サウンド（最初のユーザー操作で起動） ----------
-const audio = new IslandAudio();
-window.__isleAudio = audio; // 動作確認用（音の状態をコンソールから見られる）
+// 音まわりが何かの理由で初期化できなくても、UI（＝全コンテンツへの到達経路）は
+// 必ず立ち上げる。ここで throw させないことが最優先。
+let audio;
+try {
+  audio = new IslandAudio();
+} catch {
+  audio = { enabled: false, unlock() {}, toggle() { return false; }, sfx() {} };
+}
 const unlockAudio = () => audio.unlock();
 window.addEventListener("pointerdown", unlockAudio, { once: true });
 window.addEventListener("keydown", unlockAudio, { once: true });
@@ -61,10 +67,26 @@ try {
 }
 
 // 3D不可: イントロの「あるく」を隠してメニュー閲覧に誘導して終了
+function fallbackTo2D() {
+  document.body.classList.add("no3d");
+  loader.hidden = true;
+  const note = document.getElementById("intro-note3d");
+  if (note) note.hidden = false;
+  const walk = document.getElementById("intro-walk");
+  if (walk) walk.hidden = true;
+}
+
 if (!renderer) {
-  document.getElementById("intro-walk").hidden = true;
+  fallbackTo2D();
 } else {
-  start();
+  // start() の途中で throw すると、ローダーが出たまま全画面を塞いで
+  // 一覧にも到達できなくなる。失敗しても必ず2Dモードへ落とす。
+  try {
+    start();
+  } catch (err) {
+    console.error("3Dの初期化に失敗したため、一覧モードで表示します", err);
+    fallbackTo2D();
+  }
 }
 
 function start() {
@@ -363,6 +385,10 @@ function start() {
   });
   window.addEventListener("keydown", (e) => {
     if (ui.isBlocked()) return;
+    // ボタン等にフォーカスがある時は、そのキーは本来の操作（ボタンの起動）に譲る。
+    // ここで奪うと「一覧」にフォーカスしてSpaceを押しても開かない、という事故になる。
+    const t = e.target;
+    if (t && t !== document.body && t.closest && t.closest("button, a, [tabindex]")) return;
     if ((e.code === "Space" || e.code === "Enter" || e.code === "KeyE") && nearestId) {
       e.preventDefault();
       activate(nearestId, { via: "walk" });

@@ -9,7 +9,10 @@ export const WORKS = [
   {
     id: "work-minutes",
     title: "会議の録音を、議事録にするまで全自動",
-    img: "images/work-minutes.png",
+    img: "images/work-minutes.webp",
+    thumb: "images/thumbs/work-minutes.webp",
+    imgW: 800,
+    imgH: 800,
     alt: "会議の録音から議事録までを自動化する仕組み。6時間37分の長時間録音も処理できる",
     lines: [
       "「1時間の会議に、30分の議事録作成」をゼロに",
@@ -26,7 +29,10 @@ export const WORKS = [
   {
     id: "work-insta",
     title: "毎朝1時間の競合リサーチを、約1分に",
-    img: "images/work-sns-sheet-real.png",
+    img: "images/work-sns-sheet-real.webp",
+    thumb: "images/thumbs/work-sns-sheet-real.webp",
+    imgW: 1200,
+    imgH: 598,
     alt: "競合アカウントの調査を毎朝自動で収集・スコア化し、スプレッドシートへ記入する仕組み",
     lines: [
       "SNS運用者が毎日手作業でやっている調査を自動化",
@@ -43,7 +49,10 @@ export const WORKS = [
   {
     id: "work-freee",
     title: "経理の仕訳入力を、AIで自動化",
-    img: "images/work-freee-sq.png",
+    img: "images/work-freee-sq.webp",
+    thumb: "images/thumbs/work-freee-sq.webp",
+    imgW: 800,
+    imgH: 800,
     alt: "会計ソフトの明細をAIが読み取り、勘定科目を判定して仕訳を自動生成する仕組み",
     lines: [
       "freee／マネーフォワードの明細を読み取り、勘定科目をAIが判定",
@@ -60,7 +69,10 @@ export const WORKS = [
   {
     id: "work-excel",
     title: "属人化したExcelを、誰でも使える形に",
-    img: "images/work-excel-gas.png",
+    img: "images/work-excel-gas.webp",
+    thumb: "images/thumbs/work-excel-gas.webp",
+    imgW: 800,
+    imgH: 800,
     alt: "212シート・マクロ15本のExcel業務を、Googleスプレッドシートへ移植した実績",
     lines: [
       "「作った人しか触れないマクロ」で止まっている業務を解決",
@@ -77,7 +89,10 @@ export const WORKS = [
   {
     id: "work-client-fullstack",
     title: "企業サイトを、企画から公開まで一人で",
-    img: "images/work-client-fullstack.png",
+    img: "images/work-client-fullstack.webp",
+    thumb: "images/thumbs/work-client-fullstack.webp",
+    imgW: 800,
+    imgH: 800,
     alt: "受託した企業サイトで、デザイン・実装・サーバー構成・計測・AI検索対策まで一人で担当した実績",
     lines: [
       "デザインから実装・公開・計測設定まで一貫対応",
@@ -96,7 +111,10 @@ export const WORKS = [
   {
     id: "work-video-ai",
     title: "動画編集のカット作業を、AIに任せる挑戦",
-    img: "images/work-video-ai.png",
+    img: "images/work-video-ai.webp",
+    thumb: "images/thumbs/work-video-ai.webp",
+    imgW: 800,
+    imgH: 800,
     alt: "過去の編集案件から教師データを作り、カット判断を学習するAIを自作している途中経過",
     lines: [
       "編集者の「残す／切る」の判断を機械学習で再現",
@@ -116,7 +134,10 @@ export const WORKS = [
   {
     id: "work-kaggle",
     title: "精度が落ちた原因を、数字で特定する",
-    img: "images/work-kaggle-s6e7.png",
+    img: "images/work-kaggle-s6e7.webp",
+    thumb: "images/thumbs/work-kaggle-s6e7.webp",
+    imgW: 800,
+    imgH: 800,
     alt: "Kaggle Playground S6E7で7版を反復し、交差検証macro-F1を0.9111から0.9125へ改善した記録",
     lines: [
       "データ分析コンペで7版を作り替え",
@@ -132,7 +153,10 @@ export const WORKS = [
   {
     id: "work-oss",
     title: "作る前に、調べる",
-    img: "images/work-oss-survey.png",
+    img: "images/work-oss-survey.webp",
+    thumb: "images/thumbs/work-oss-survey.webp",
+    imgW: 800,
+    imgH: 800,
     alt: "公開されている202件のツールを調査し、必要な機能を持つものが無いと特定した技術選定",
     lines: [
       "車輪の再発明で予算を溶かさないために",
@@ -148,7 +172,10 @@ export const WORKS = [
   {
     id: "work-bracket",
     title: "AIの探索で、機械部品を軽くする",
-    img: "images/work-bracket.png",
+    img: "images/work-bracket.webp",
+    thumb: "images/thumbs/work-bracket.webp",
+    imgW: 800,
+    imgH: 800,
     alt: "AIの探索アルゴリズムで機械部品の断面を最適化し、制約を守ったまま軽量化した技術検証",
     lines: [
       "壊れない・たわまない条件を守ったまま",
@@ -161,7 +188,10 @@ export const WORKS = [
   {
     id: "work-shap",
     title: "「伸びる動画」の条件を、データで出す",
-    img: "images/work-shap.png",
+    img: "images/work-shap.webp",
+    thumb: "images/thumbs/work-shap.webp",
+    imgW: 772,
+    imgH: 739,
     alt: "動画の伸びを予測するAIをつくり、効いている要素を分析した結果",
     lines: [
       "感覚ではなくデータで、編集の良し悪しを語る",
@@ -176,7 +206,10 @@ export const WORKS = [
   {
     id: "work-titanic-score",
     title: "機械学習の基礎を、手を動かして",
-    img: "images/work-titanic-score.png",
+    img: "images/work-titanic-score.webp",
+    thumb: "images/thumbs/work-titanic-score.webp",
+    imgW: 1000,
+    imgH: 435,
     alt: "タイタニックの生存予測。交差検証0.8485・本番スコア0.79665へ改善",
     lines: [
       "定番の練習課題で、基礎を自分の手で固める",
@@ -192,7 +225,10 @@ export const WORKS = [
   {
     id: "work-titanic-viz",
     title: "データを、見て分かる形にする",
-    img: "images/work-titanic-features.png",
+    img: "images/work-titanic-features.webp",
+    thumb: "images/thumbs/work-titanic-features.webp",
+    imgW: 975,
+    imgH: 792,
     alt: "タイタニックのデータ分析。どの情報が結果に効いたかを可視化",
     lines: [
       "数字の羅列を、ひと目で分かるグラフに",
@@ -202,7 +238,10 @@ export const WORKS = [
   {
     id: "work-puzzle",
     title: "ブラウザで動くゲームを自作",
-    img: "images/work-puzzle.png",
+    img: "images/work-puzzle.webp",
+    thumb: "images/thumbs/work-puzzle.webp",
+    imgW: 790,
+    imgH: 800,
     alt: "自作のぷよぷよ風パズルゲーム",
     lines: [
       "落ちものパズルをゼロから実装",
@@ -385,7 +424,7 @@ export const PLAY = {
       ],
     },
   ],
-  footer: "あるくのが面倒なときは、右上の「一覧」からぜんぶ直接ひらけます。",
+  footer: "あるくのが面倒なときは、左上の「一覧」からぜんぶ直接ひらけます。",
 };
 
 // 一覧メニューの構成。発注者が最初に見る順に並べる
@@ -405,11 +444,13 @@ export const MENU_SECTIONS = [
   },
   {
     h: "お引き受けしている仕事（実績）",
-    items: HIRE_WORK_IDS.map(byId).filter(Boolean).map((w) => ({ id: w.id, label: w.title, img: w.img })),
+    items: HIRE_WORK_IDS.map(byId).filter(Boolean)
+      .map((w) => ({ id: w.id, label: w.title, img: w.img, thumb: w.thumb })),
   },
   {
     h: "技術的な取り組み（研究・学習）",
-    items: WORKS.filter((w) => !HIRE_WORK_IDS.includes(w.id)).map((w) => ({ id: w.id, label: w.title, img: w.img })),
+    items: WORKS.filter((w) => !HIRE_WORK_IDS.includes(w.id))
+      .map((w) => ({ id: w.id, label: w.title, img: w.img, thumb: w.thumb })),
   },
   {
     h: "しまの施設",

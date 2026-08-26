@@ -23,14 +23,16 @@ NOINDEX_PAGES=( "/" "/works/abmcts-bracket.html" )
 # 新版の本体アセット（欠けると島が起動しない）
 ASSETS=( "/js/main.js" "/js/world.js" "/js/character.js" "/js/controls.js" "/js/ui.js" \
          "/js/data.js" "/js/audio.js" "/css/style.css" "/assets/bgm.m4a" \
-         "/images/work-minutes.png" "/images/ogp.png" )
+         "/images/work-minutes.webp" "/images/thumbs/work-minutes.webp" "/images/ogp.png" )
 # 公開されてはいけない / もう存在してはいけないパス
-LEAKS=( "/v2/" "/mock.html" "/GeminiAPI.png" "/SNSリサーチ.jpg" "/経費処理.png" )
+LEAKS=( "/v2/" "/mock.html" "/GeminiAPI.png" "/SNSリサーチ.jpg" "/経費処理.png" \
+        "/RELEASE.md" "/PORTFOLIO_BRIEF.md" "/README.md" "/check-release.sh" )
 # 到達導線（このサイトの「売上導線」に相当。消えると連絡・作品閲覧ができない）
 LINKS=( "mailto:ohkubo3creator@gmail.com" "https://note.com/ai_lab_sho719" \
         "https://github.com/ohkubo3creator-max/portfolio" "/portfolio/works/abmcts-bracket.html" )
 # トップHTMLに必ず含まれるべき文字列（CSP・静的フォールバック・3D起動点）
-MUST_CONTAIN=( "Content-Security-Policy" "static-content" "js/main.js" "SHOKEI ISLAND" )
+# 全ページ共通で必ず存在すべきもの（トップ専用の目印はここに入れない）
+MUST_CONTAIN=( "Content-Security-Policy" "name=\"robots\"" )
 # sitemap.xml はこのサイトには存在しない（旧版にも無かった）ため検査しない
 CHECK_SITEMAP=0
 # ====================================================
@@ -52,14 +54,19 @@ bad(){ printf "  %s✗%s %s\n" "$C_NG" "$C_RS" "$1"; ng=$((ng+1)); }
 CURL_OPTS=( -sS --connect-timeout 10 --max-time 40 )
 # キャッシュ回避クエリを必ず付ける（デプロイ直後のエッジに旧応答が残るため）
 cb(){ printf '%s%s?cb=%s' "$TARGET_BASE" "$1" "$RANDOM$RANDOM"; }
-http_code(){ curl "${CURL_OPTS[@]}" -o /dev/null -w '%{http_code}' "$(cb "$1")" 2>/dev/null || echo "000"; }
+# curl は接続失敗時も %{http_code} に 000 を出力する。|| echo "000" を付けると
+# "000000" になり「取得失敗（判定不能）」の分岐が永久に死ぬため、付けない。
+http_code(){ curl "${CURL_OPTS[@]}" -o /dev/null -w '%{http_code}' "$(cb "$1")" 2>/dev/null; true; }
 get_body(){ curl "${CURL_OPTS[@]}" "$(cb "$1")" 2>/dev/null; }
 
 # <meta name="robots" content="..."> の content を小文字で返す（無ければ空）
 meta_robots(){
-  printf '%s' "$1" | tr -d '\r' | tr '>' '>\n' \
-    | grep -i '<meta[^>]*name=["'"'"']robots["'"'"']' \
-    | sed -E 's/.*content=["'"'"']([^"'"'"']*)["'"'"'].*/\1/' | tr 'A-Z' 'a-z' | head -1
+  # tr '>' '>\n' は SET2 の余りが捨てられ恒等変換になり、改行が入らない（実測: 改行0個）。
+  # そのため sed で実際に改行を入れ、content 値は非貪欲に取る（1行HTMLでも誤検出しない）。
+  printf '%s' "$1" | tr -d '\r' | sed 's/>/>\n/g' \
+    | grep -i '<meta[^>]*name=["'"'"']robots["'"'"']' | head -1 \
+    | grep -o 'content=["'"'"'][^"'"'"']*' | head -1 \
+    | sed -E 's/^content=.//' | tr 'A-Z' 'a-z'
 }
 # カンマ区切りトークンとして noindex/none を厳密判定
 has_noindex_token(){
@@ -114,14 +121,15 @@ for p in "${NOINDEX_PAGES[@]}"; do
   fi
 done
 
-echo "── 5. トップHTMLに残っているべきもの"
-if [ -n "$top" ]; then
-  for s in "${MUST_CONTAIN[@]}"; do
-    printf '%s' "$top" | grep -Fq "$s" && ok "$s" || bad "$s が消えている"
+echo "── 5. 各ページに残っているべきもの"
+# トップだけを見ると、作品詳細ページのCSP欠落のような事故を永久に検知できない
+for p in "${PAGES[@]}"; do
+  b=$(get_body "$p")
+  if [ -z "$b" ]; then bad "$p → HTML未取得のため判定不能"; continue; fi
+  for m in "${MUST_CONTAIN[@]}"; do
+    printf '%s' "$b" | grep -Fq "$m" && ok "$p: $m" || bad "$p: $m が無い"
   done
-else
-  bad "トップHTML未取得のため判定不能"
-fi
+done
 
 echo "── 6. 到達導線"
 if [ -n "$top" ]; then

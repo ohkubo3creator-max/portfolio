@@ -41,6 +41,9 @@ function canvasTexture(w, h, draw) {
   c.width = w;
   c.height = h;
   const ctx = c.getContext("2d");
+  // メモリ逼迫やcanvas無効化で null が返りうる。ここで落とすと島の生成が全滅するため、
+  // 描けない場合は白いテクスチャで続行する（見た目は落ちるが島は起動する）。
+  if (!ctx) return new THREE.Texture();
   draw(ctx, w, h);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -295,7 +298,7 @@ export function buildWorld(scene) {
   root.add(bottle);
   addCollider(10.5, 20.5, 0.5);
 
-  // ---------- 宝箱 ×11（→ 作品） ----------
+  // ---------- 宝箱（→ 作品。件数は WORKS に追従する） ----------
   const chestPositions = [
     [13, 2], [16.5, -2.5], [17.5, -8], [13.5, -12.5],
     [6, 12.5], [-0.5, 14.5], [-7, 13],
@@ -303,8 +306,14 @@ export function buildWorld(scene) {
     [-11, -13.5], [-5.5, -17], [2.5, -18],
   ];
   const chestById = new Map();
+  // 作品を増やしたのに座標を足し忘れると chestPositions[i] が undefined になり、
+  // 分割代入で throw して島ごと起動しなくなる。座標が尽きたら円周上に自動配置する。
+  const fallbackChestPos = (i) => {
+    const a = (i / Math.max(1, WORKS.length)) * Math.PI * 2;
+    return [Math.cos(a) * 19, Math.sin(a) * 19];
+  };
   WORKS.forEach((work, i) => {
-    const [cx, cz] = chestPositions[i];
+    const [cx, cz] = chestPositions[i] ?? fallbackChestPos(i);
     const chest = buildChest();
     chest.group.position.set(cx, 0, cz);
     chest.group.rotation.y = Math.atan2(-cx, -cz); // 正面を島の中心へ
