@@ -14,7 +14,9 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
 
 body {
   margin: 0;
@@ -50,7 +52,12 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .brand { font-weight: 700; color: var(--brown); text-decoration: none; font-size: 18px; }
 .brand small { display: block; font-weight: 400; color: var(--brown-light); font-size: 18px; }
-.top-link { font-size: 18px; white-space: nowrap; }
+/* スマホの親指で押す前提。高さ44px以上を確保する（実測: 以前は32px） */
+.top-link {
+  font-size: 18px; white-space: nowrap;
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+  border: 2px solid var(--acc); border-radius: 999px; text-decoration: none; font-weight: 700;
+}
 
 /* ===== 導入 ===== */
 .hero { padding: 40px 0 24px; }
@@ -82,15 +89,15 @@ h2 { font-size: 26px; line-height: 1.4; margin: 0; color: var(--brown); }
 h3 { font-size: 22px; line-height: 1.4; margin: 36px 0 12px; color: var(--brown); }
 
 .facts {
-  list-style: none;
-  padding: 0;
   margin: 12px 0 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 8px 20px;
 }
-.facts li { display: flex; gap: 10px; }
-.facts b { color: var(--brown-light); font-weight: 700; white-space: nowrap; }
+.facts > div { display: flex; gap: 10px; }
+.facts dt { color: var(--brown-light); font-weight: 700; white-space: nowrap; }
+.facts dd { margin: 0; }
+.facts .sub { color: var(--brown-light); }
 
 /* 画像 */
 .shots {
@@ -187,3 +194,67 @@ footer {
   font-size: 18px;
 }
 footer p { margin: 4px 0; }
+
+/* ===== キーボード操作・スキップリンク ===== */
+.skip {
+  position: absolute; left: -9999px; top: 0;
+  background: var(--acc); color: #fff; padding: 10px 16px; border-radius: 0 0 8px 0;
+  font-weight: 700; z-index: 10;
+}
+.skip:focus { left: 0; }
+a:focus-visible, .btn:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 3px;
+}
+
+/* ===== 公開してから起きたこと ===== */
+.outcomes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 12px 0 0;
+}
+@media (min-width: 640px) { .outcomes { grid-template-columns: 1fr 1fr; } }
+.outcome {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--acc);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+}
+.outcome h4 { margin: 0 0 6px; font-size: 20px; color: var(--brown); }
+.outcome p { margin: 0; }
+
+/* ===== 変えたこと・試していること（時系列） ===== */
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  border-left: 3px solid var(--line);
+}
+.timeline li {
+  position: relative;
+  padding: 4px 0 12px 20px;
+}
+.timeline li::before {
+  content: "";
+  position: absolute; left: -9px; top: 14px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--acc); border: 2px solid var(--cream);
+}
+.timeline.trying li::before { background: var(--paper); border: 3px solid var(--acc); }
+.timeline .when {
+  display: block;
+  color: var(--brown-light);
+  font-size: 18px;
+}
+.timeline .what { display: block; }
+
+/* ===== 印刷 ===== */
+@media print {
+  .top-link, .cta, .skip { display: none; }
+  body { background: #fff; }
+  figure { box-shadow: none; break-inside: avoid; }
+  .phone .clip, .phone .clip.tall, .point .clip { max-height: none; }
+  a[href^="http"]::after { content: "（" attr(href) "）"; font-size: 14px; color: var(--brown-light); }
+}

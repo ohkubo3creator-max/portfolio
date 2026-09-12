@@ -9,3 +9,4 @@ exclude:
   - README.md
   - check-release.sh
   - _config.yml
+  - hp/_src

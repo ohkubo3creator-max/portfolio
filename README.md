@@ -18,6 +18,7 @@ AIと組んで、仕事を「自動で動く仕組み」に変えるクリエイ
 ├─ js/main.js      # スクロール演出・ナビ・ライトボックス
 ├─ images/         # 画像（avatar など）
 └─ hp/             # HP制作の実例ページ（3Dなし・Facebookページから案内する入口）
+   └─ _src/        # 生成元（data.json + template.html → build.py → index.html）。index.html は直接編集しない
 ```
 
 ## ローカルで開く

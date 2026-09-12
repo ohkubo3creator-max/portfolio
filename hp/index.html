@@ -4,11 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AIで作ったホームページの実例｜大久保 翔啓</title>
-  <meta name="description" content="私がAIを使って制作し、実際に公開されているホームページを、画面のまま載せています。お客様の屋号・お名前・連絡先は伏せています。" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; base-uri 'self'; form-action 'self';" />
+  <meta name="description" content="私がAIを使って制作し、実際に公開されているホームページを、画面のまま載せています。公開後に起きたことと、いま試していることも書いています。お客様の屋号・お名前・連絡先は伏せています。" />
+  <!-- GitHub Pages はHTTPヘッダを設定できないため CSP は meta で入れる（frame-ancestors は meta では無効なので書かない） -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <!-- このサイト全体の方針（2026-08-16）に合わせ、検索結果には出さない。URLを知っている人だけが見られる -->
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#fff8ec" />
+  <link rel="canonical" href="https://ohkubo3creator-max.github.io/portfolio/hp/" />
 
   <meta property="og:title" content="AIで作ったホームページの実例｜大久保 翔啓" />
   <meta property="og:description" content="AIを使って制作し、実際に公開されているホームページを画面のまま載せています。" />
@@ -20,8 +22,11 @@
   <link rel="icon" type="image/svg+xml" href="../images/favicon.svg" />
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png" />
   <link rel="stylesheet" href="hp.css" />
+  <!-- 生成元: hp/_src/template.html + hp/_src/data.json → hp/_src/build.py。このファイルを直接編集しない -->
+  <!-- 最終確認 2026-09-12（sitemap.xml から自動で数えています） -->
 </head>
 <body>
+  <a class="skip" href="#main">本文へ進む</a>
 
   <header class="top">
     <div class="wrap">
@@ -30,12 +35,12 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <section class="hero">
       <div class="wrap">
         <h1>「AIで作ったホームページ」の実物です。</h1>
         <p class="lead">ホームページが高いのは、人が全部作っているからです。私はAIを使って作る分、初期費用を抑えています。</p>
-        <p class="lead">ただ「AIで作る」と言われても、出来上がりは想像しにくいと思います。言葉で説明するより実物を見ていただくのが早いので、実際に納品して公開中のサイトを、画面のまま載せました。</p>
+        <p class="lead">ただ「AIで作る」と言われても、出来上がりは想像しにくいと思います。言葉で説明するより実物を見ていただくのが早いので、実際に納品して公開中のサイトを、画面のまま載せました。公開して終わりではないので、<a href="#after">公開後に起きたこと</a>と<a href="#trying">いま試していること</a>も書いています。</p>
         <p class="note">※ このページの文章と画像では、お客様の屋号・お名前・電話番号・所在地を伏せています（画像の一部をぼかしたり、記号に置き換えたりしています）。実際のサイトは、下のリンクからそのままご覧いただけます。</p>
       </div>
     </section>
@@ -46,20 +51,20 @@
           <span class="case-no">実例 01</span>
           <h2>千葉県の清掃事業者様（ハウスクリーニング・民泊清掃）</h2>
         </div>
-        <ul class="facts">
-          <li><b>規模</b><span>一人〜二人で営む事業者様</span></li>
-          <li><b>ページ数</b><span>日本語20ページ＋英語2ページ（2026年9月時点）</span></li>
-          <li><b>担当範囲</b><span>企画・文章・デザイン・実装・公開・アクセスの計測まで一人で</span></li>
-          <li><b>公開後</b><span>継続して改善中</span></li>
-        </ul>
+        <dl class="facts">
+          <div><dt>規模</dt><dd>一人〜二人で営む事業者様</dd></div>
+          <div><dt>公開</dt><dd>2026年7月</dd></div>
+          <div><dt>ページ数</dt><dd>日本語20ページ＋英語2ページ<span class="sub">（<time datetime="2026-09-12">2026年9月12日</time> 確認）</span></dd></div>
+          <div><dt>担当範囲</dt><dd>企画・文章・デザイン・実装・公開・アクセスの計測まで一人で</dd></div>
+        </dl>
 
         <div class="shots two">
           <figure>
-            <img src="img/pc-hero.webp" width="1280" height="900" alt="パソコンで開いたトップページ。左に清掃前と清掃後の写真、右に見出しと『お客様からの評価を見る』ボタン" loading="eager" />
+            <img src="img/pc-hero.webp" width="1280" height="900" alt="パソコンで開いたトップページ。左に清掃前と清掃後の写真、右に見出しと『お客様からの評価を見る』ボタン" loading="eager" fetchpriority="high" decoding="async" />
             <figcaption>パソコンで開いたトップページ</figcaption>
           </figure>
           <figure class="phone">
-            <img src="img/sp-hero.webp" width="750" height="1624" alt="スマホで開いたトップページ。画面の下に『今すぐ電話』『LINEで写真を送る』のボタンが固定されている" loading="eager" />
+            <img src="img/sp-hero.webp" width="750" height="1624" alt="スマホで開いたトップページ。画面の下に『今すぐ電話』『LINEで写真を送る』のボタンが固定されている" loading="eager" decoding="async" />
             <figcaption>スマホで開いた同じページ。下に「電話」「LINE」のボタンが固定されています</figcaption>
           </figure>
         </div>
@@ -72,7 +77,7 @@
           <p>「表示している価格が、そのまま支払う金額」「追加作業は必ず事前に相談」と書き切っています。見積りを頼む前の不安に、先に答えるためです。</p>
           <figure class="phone">
             <div class="clip">
-              <img src="img/sp-price.webp" width="750" height="1360" alt="スマホで見た料金の目安。空室クリーニング、水回りセット、民泊清掃代行の3つの料金が並ぶ" loading="lazy" />
+              <img src="img/sp-price.webp" width="750" height="1360" alt="スマホで見た料金の目安。空室クリーニング、水回りセット、民泊清掃代行の3つの料金が並ぶ" loading="lazy" decoding="async" />
             </div>
             <figcaption>料金の目安（スマホ表示）</figcaption>
           </figure>
@@ -83,7 +88,7 @@
           <p>実際の作業のビフォーアフター写真を9組と、作業の動画を載せています。「きれいにします」と書くより、写真のほうが伝わります。</p>
           <figure>
             <div class="clip">
-              <img src="img/pc-works.webp" width="1280" height="1500" alt="換気扇とガスコンロの清掃前・清掃後の写真が左右に並ぶ" loading="lazy" />
+              <img src="img/pc-works.webp" width="1280" height="1500" alt="換気扇とガスコンロの清掃前・清掃後の写真が左右に並ぶ" loading="lazy" decoding="async" />
             </div>
             <figcaption>ビフォーアフター（パソコン表示・一部）</figcaption>
           </figure>
@@ -93,7 +98,7 @@
           <h4>3. 評価は第三者のものを、そのまま</h4>
           <p>外部の予約サイトに寄せられた評価を、良いものも低いものも全件そのまま集計して載せています。良い声だけを選ばないことが、信頼につながると考えました。</p>
           <figure>
-            <img src="img/pc-voice.webp" width="1280" height="877" alt="お客様からの評価。星の数ごとの件数が棒グラフで示されている" loading="lazy" />
+            <img src="img/pc-voice.webp" width="1280" height="877" alt="お客様からの評価。星の数ごとの件数が棒グラフで示されている" loading="lazy" decoding="async" />
             <figcaption>お客様からの評価（パソコン表示）</figcaption>
           </figure>
         </div>
@@ -103,11 +108,42 @@
           <p>スマホでは「LINEで写真を送る」「電話する」を画面の下に固定し、迷ったら写真を1枚送ればいい、という流れにしました。フォームは希望日を選ぶだけで、「送信しても作業日は確定しません」と明記して、送る側のハードルを下げています。</p>
           <figure class="phone">
             <div class="clip tall">
-              <img src="img/sp-contact.webp" width="750" height="2700" alt="スマホの問い合わせ画面。LINEのボタン、電話のボタン、希望内容と希望日を選ぶフォーム" loading="lazy" />
+              <img src="img/sp-contact.webp" width="750" height="2700" alt="スマホの問い合わせ画面。LINEのボタン、電話のボタン、希望内容と希望日を選ぶフォーム" loading="lazy" decoding="async" />
             </div>
             <figcaption>問い合わせ画面（スマホ表示）</figcaption>
           </figure>
         </div>
+
+        <h3 id="after">公開してから起きたこと</h3>
+        <p>数字と出来事は、実際に確認できたものだけを書いています。</p>
+        <div class="outcomes">
+          <div class="outcome">
+            <h4>検索結果に出る回数が増えた</h4>
+            <p>公開当初は4ページでしたが、いまは22ページ（うち記事14本）です。検索結果に表示された回数は、7月15日〜8月27日の44日間で3,860回でした（Search Console の実測）。そのうち3分の2は「床上浸水のあとの清掃」の記事1本によるものです。</p>
+          </div>
+          <div class="outcome">
+            <h4>記事を見たテレビ局から、電話があった</h4>
+            <p>公開から約1か月で、記事「床上浸水のあとの清掃」を見たテレビ局から、お客様に電話がありました（用件までは確認できていません）。受注ではありませんが、書いた記事が実際に人を動かした例です。</p>
+          </div>
+        </div>
+
+        <h3 id="changelog">公開後に変えたこと</h3>
+        <p>公開して終わりにせず、実際の反応を見て直しています。いずれも公開中のサイトに載っているものです。</p>
+        <ol class="timeline">
+          <li><span class="when"><time datetime="2026-07">2026年7月</time></span><span class="what">公開。料金・仕上がり写真・問い合わせの流れを1つのサイトにまとめた（当初4ページ）</span></li>
+          <li><span class="when"><time datetime="2026-08-14">2026年7〜8月</time></span><span class="what">掃除や民泊の記事を増やし、8月14日の「床上浸水のあとの清掃」で記事14本・22ページに</span></li>
+          <li><span class="when"><time datetime="2026-08-24">2026年8月</time></span><span class="what">問い合わせフォームを、希望日をカレンダーで選ぶだけの形に</span></li>
+          <li><span class="when"><time datetime="2026-09-05">2026年9月</time></span><span class="what">「写真を送って相談」を先頭に。記事10本の見出しを、人が検索窓に打つ問いの形に書き直した</span></li>
+          <li><span class="when"><time datetime="2026-09-08">2026年9月</time></span><span class="what">小さいスマホでも写真の人が切れず、ボタンを押しやすいように直した</span></li>
+        </ol>
+
+        <h3 id="trying">いま試していること</h3>
+        <p>以下は、公開前の確認用の場所で試している最中です。お客様に見ていただいてから、公開中のサイトに載せます。載せたら上の「変えたこと」へ移します。</p>
+        <ol class="timeline trying">
+          <li><span class="when">2026年9月</span><span class="what">水害に関する記事を3本追加</span></li>
+          <li><span class="when">2026年9月</span><span class="what">スマホでの読み方と、入力の流れを見直し</span></li>
+          <li><span class="when">2026年9月</span><span class="what">トップの見せ方を2案で比べる仕組み（A/Bテスト）を用意</span></li>
+        </ol>
 
         <h3>AIと人の役割</h3>
         <p>「AIで作る」といっても、全部をAIに任せるわけではありません。このサイトでの分担はこうでした。</p>
@@ -156,6 +192,7 @@
   <footer>
     <div class="wrap">
       <p>ホームページ制作以外の制作物（業務の自動化やデータ分析の取り組み）は、<a href="../">ポートフォリオ本体（3Dの島）</a> にあります。</p>
+      <p class="note">このページのページ数と確認日は、毎月1日に実物のサイトから数え直す仕組みにしています（最終確認 <time datetime="2026-09-12">2026年9月12日</time>）。</p>
       <p>© 大久保 翔啓</p>
     </div>
   </footer>

@@ -28,13 +28,16 @@ ASSETS=( "/js/main.js" "/js/world.js" "/js/character.js" "/js/controls.js" "/js/
          "/hp/img/pc-works.webp" "/hp/img/pc-voice.webp" "/hp/img/sp-contact.webp" "/hp/img/ogp.jpg" )
 # 公開されてはいけない / もう存在してはいけないパス
 LEAKS=( "/v2/" "/mock.html" "/GeminiAPI.png" "/SNSリサーチ.jpg" "/経費処理.png" \
-        "/RELEASE.md" "/PORTFOLIO_BRIEF.md" "/README.md" "/check-release.sh" )
+        "/RELEASE.md" "/PORTFOLIO_BRIEF.md" "/README.md" "/check-release.sh" \
+        "/hp/_src/data.json" "/hp/_src/template.html" "/hp/_src/build.py" )
 # 到達導線（このサイトの「売上導線」に相当。消えると連絡・作品閲覧ができない）
 LINKS=( "mailto:ohkubo3creator@gmail.com" "https://note.com/ai_lab_sho719" \
         "https://github.com/ohkubo3creator-max/portfolio" "/portfolio/works/abmcts-bracket.html" )
 # トップHTMLに必ず含まれるべき文字列（CSP・静的フォールバック・3D起動点）
 # 全ページ共通で必ず存在すべきもの（トップ専用の目印はここに入れない）
 MUST_CONTAIN=( "Content-Security-Policy" "name=\"robots\"" )
+# /hp/ 専用: 生成元から作られた印と、公開後の2節（欠けると build.py を通っていない版）
+HP_MUST_CONTAIN=( "hp/_src/build.py" "id=\"after\"" "id=\"trying\"" "<time datetime=" )
 # sitemap.xml はこのサイトには存在しない（旧版にも無かった）ため検査しない
 CHECK_SITEMAP=0
 # ====================================================
@@ -139,6 +142,14 @@ for p in "${PAGES[@]}"; do
     if [[ "$b" == *"$m"* ]]; then ok "$p: $m"; else bad "$p: $m が無い"; fi
   done
 done
+
+echo "── 5b. /hp/ が生成元から作られているか"
+hpb=$(get_body "/hp/")
+if [ -z "$hpb" ]; then bad "/hp/ → HTML未取得のため判定不能"; else
+  for m in "${HP_MUST_CONTAIN[@]}"; do
+    if [[ "$hpb" == *"$m"* ]]; then ok "/hp/: $m"; else bad "/hp/: $m が無い"; fi
+  done
+fi
 
 echo "── 6. 到達導線"
 if [ -n "$top" ]; then

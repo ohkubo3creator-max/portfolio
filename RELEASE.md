@@ -159,3 +159,26 @@ URLを知っていれば誰でも従来どおり閲覧できる）。
   以後 `bash check-release.sh gated` で `/hp/` も判定される。
 - 併せて `js/data.js` の同案件（`work-client-fullstack`）の説明を「千葉県の清掃事業者様」と業種が分かる形にし、
   陳腐化していたページ数（11→22）を実測値に直した。直リンクは従来どおり。
+
+## 2026-09-12 `/hp/` を生成式にし、公開後の成果・変更・試行中の3節を追加
+
+- 目的: ページの事実（ページ数・確認日）が手書きのまま古くなるのを止める。あわせて
+  「公開してから起きたこと」「公開後に変えたこと」「いま試していること」を載せ、
+  公開して終わりでないことを実物で示す（オーナー指示 2026-09-12）。
+- 構成: `hp/_src/data.json`（文章と実測値）＋ `hp/_src/template.html` → `hp/_src/build.py` → `hp/index.html`。
+  **`hp/index.html` は生成物。直接編集しない。** `_src/` は Jekyll の `_` 規則と `_config.yml` の
+  exclude で配信から外し、`check-release.sh` の LEAKS で 404 を機械判定する。
+- 自動で変わるのは `measured`（ページ数・確認日。実サイトの sitemap.xml を数える）だけ。
+  文章は人が data.json に書く。固有名詞（屋号・代表名・局名・町名・電話）は `build.py` の
+  FORBIDDEN で生成が止まる。`<img>` の width/height/alt 欠落、noindex・CSPの欠落、`<script>` の混入も止める。
+- 事実の根拠: 「テレビ局から電話で連絡」は 2026-08-30 の電話記録（局名・用件は出さない。
+  取材・放送とは書かない）。「4ページ→22ページ・記事14本」は成果報告書 2026-08-31 と本番 sitemap の実測。
+  「いま試していること」5件は本番未反映（/media が 404、記事見出しが旧のまま）を実測して分けた。
+- 技術面: skip link・`<dl>`・`<time>`・`decoding="async"`・先頭画像に `fetchpriority="high"`・
+  `object-src 'none'`・`prefers-reduced-motion`・`:focus-visible`・印刷CSS・ヘッダーの相談リンクを
+  44px 以上に（実測 32px だった）。Playwright で 375/320/1280 の横はみ出し 0・最小文字 18px を確認。
+- 監査: ペル・りつ（`ai-donyu_Cloud/analytics/reports/2026-09-12_*_ポートフォリオHP実例ページ_v2.md`）。
+- 月次の自動確認: スケジュールタスク `portfolio-hp-monthly`（毎月1日 9:00）が
+  `build.py --refresh` → commit → push → `check-release.sh gated` → 結果と「文章の更新候補」をメール。
+  文章は自動では書き換えない（候補をメールで出し、人が data.json を直す）。
+  不合格なら `git revert` して push し、メールで知らせる。
