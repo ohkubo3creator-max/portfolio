@@ -1,0 +1,189 @@
+:root {
+  --cream: #fff8ec;
+  --paper: #ffffff;
+  --ink: #3a2e22;
+  --brown: #5b4632;
+  --brown-light: #7e6d5a;
+  --line: #ead9bd;
+  --acc: #c14913;
+  --acc-soft: #fbe9dd;
+  --radius: 16px;
+  --shadow: 0 6px 24px rgba(91, 70, 50, 0.14);
+  --font: "Hiragino Maru Gothic ProN", "BIZ UDGothic", "Yu Gothic", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font);
+  /* 読者は40〜50代の事業者。18px を下限にする */
+  font-size: 18px;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { max-width: 100%; height: auto; display: block; }
+
+a { color: var(--acc); }
+a:hover { text-decoration-thickness: 2px; }
+
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+
+/* ===== ヘッダー ===== */
+.top {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.top .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+  flex-wrap: wrap;
+}
+.brand { font-weight: 700; color: var(--brown); text-decoration: none; font-size: 18px; }
+.brand small { display: block; font-weight: 400; color: var(--brown-light); font-size: 18px; }
+.top-link { font-size: 18px; white-space: nowrap; }
+
+/* ===== 導入 ===== */
+.hero { padding: 40px 0 24px; }
+h1 {
+  font-size: 30px;
+  line-height: 1.4;
+  margin: 0 0 16px;
+  color: var(--brown);
+}
+.lead { margin: 0 0 12px; }
+.note { color: var(--brown-light); font-size: 18px; margin: 0; }
+
+/* ===== 実例 ===== */
+.case { padding: 24px 0 8px; }
+.case-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.case-no {
+  font-size: 18px;
+  letter-spacing: 0.12em;
+  color: var(--acc);
+  font-weight: 700;
+}
+h2 { font-size: 26px; line-height: 1.4; margin: 0; color: var(--brown); }
+h3 { font-size: 22px; line-height: 1.4; margin: 36px 0 12px; color: var(--brown); }
+
+.facts {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px 20px;
+}
+.facts li { display: flex; gap: 10px; }
+.facts b { color: var(--brown-light); font-weight: 700; white-space: nowrap; }
+
+/* 画像 */
+.shots {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  margin: 20px 0 0;
+}
+@media (min-width: 720px) {
+  .shots.two { grid-template-columns: 2fr 1fr; align-items: start; }
+}
+figure {
+  margin: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+figure img { width: 100%; }
+figcaption {
+  padding: 10px 14px 12px;
+  color: var(--brown-light);
+  font-size: 18px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+/* スマホの画面は縦に長いので、枠の高さを揃えて中をスクロールさせない。上だけ見せる */
+.phone { max-width: 375px; margin: 0 auto; width: 100%; }
+.phone .clip { max-height: 640px; overflow: hidden; }
+.phone .clip.tall { max-height: 720px; }
+
+/* 工夫した点 */
+.point { margin: 28px 0 0; }
+.point h4 { font-size: 20px; margin: 0 0 6px; color: var(--brown); }
+.point p { margin: 0 0 12px; }
+.point figure { margin-top: 4px; }
+.point .clip { max-height: 520px; overflow: hidden; }
+
+/* AIと人の役割 */
+.roles {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin: 12px 0 0;
+}
+@media (min-width: 640px) { .roles { grid-template-columns: 1fr 1fr; } }
+.role {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+}
+.role h4 { margin: 0 0 8px; font-size: 20px; color: var(--brown); }
+.role ul { margin: 0; padding-left: 1.2em; }
+.role li { margin: 2px 0; }
+.callout {
+  margin: 16px 0 0;
+  padding: 14px 18px;
+  background: var(--acc-soft);
+  border-left: 4px solid var(--acc);
+  border-radius: 8px;
+}
+
+/* ===== 相談 ===== */
+.cta { padding: 40px 0 48px; }
+.cta-box {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px 24px 20px;
+}
+.cta-box h2 { margin-bottom: 8px; }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 8px; }
+.btn {
+  display: inline-block;
+  padding: 14px 22px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 18px;
+  border: 2px solid var(--acc);
+  color: var(--acc);
+  background: var(--paper);
+}
+.btn.primary { background: var(--acc); color: #fff; }
+
+/* ===== フッター ===== */
+footer {
+  border-top: 1px solid var(--line);
+  padding: 24px 0 40px;
+  color: var(--brown-light);
+  font-size: 18px;
+}
+footer p { margin: 4px 0; }

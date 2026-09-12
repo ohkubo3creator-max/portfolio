@@ -15,15 +15,17 @@ set -uo pipefail
 CANONICAL_BASE="https://ohkubo3creator-max.github.io/portfolio"
 # 新版にしか無いパス（3D版の依存。旧フラット版には存在しない）
 NEW_MARKER_PATH="/vendor/three.module.min.js"
-PAGES=( "/" "/works/abmcts-bracket.html" )
+PAGES=( "/" "/works/abmcts-bracket.html" "/hp/" )
 # noindex の検査対象。2026-08-16 にオーナー方針が「URLを知っている人だけが見られる」
 # 状態へ変わったため、トップと作品詳細の両方を対象にする。片方だけ検索に残ると
 # そこから全体へ辿れてしまい、方針が成立しないため。
-NOINDEX_PAGES=( "/" "/works/abmcts-bracket.html" )
+NOINDEX_PAGES=( "/" "/works/abmcts-bracket.html" "/hp/" )
 # 新版の本体アセット（欠けると島が起動しない）
 ASSETS=( "/js/main.js" "/js/world.js" "/js/character.js" "/js/controls.js" "/js/ui.js" \
          "/js/data.js" "/js/audio.js" "/css/style.css" "/assets/bgm.m4a" \
-         "/images/work-minutes.webp" "/images/thumbs/work-minutes.webp" "/images/ogp.png" )
+         "/images/work-minutes.webp" "/images/thumbs/work-minutes.webp" "/images/ogp.png" \
+         "/hp/hp.css" "/hp/img/pc-hero.webp" "/hp/img/sp-hero.webp" "/hp/img/sp-price.webp" \
+         "/hp/img/pc-works.webp" "/hp/img/pc-voice.webp" "/hp/img/sp-contact.webp" "/hp/img/ogp.jpg" )
 # 公開されてはいけない / もう存在してはいけないパス
 LEAKS=( "/v2/" "/mock.html" "/GeminiAPI.png" "/SNSリサーチ.jpg" "/経費処理.png" \
         "/RELEASE.md" "/PORTFOLIO_BRIEF.md" "/README.md" "/check-release.sh" )

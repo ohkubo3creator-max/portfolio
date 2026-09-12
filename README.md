@@ -16,7 +16,8 @@ AIと組んで、仕事を「自動で動く仕組み」に変えるクリエイ
 ├─ index.html      # サイト本体（1ページ構成）
 ├─ css/style.css   # スタイル
 ├─ js/main.js      # スクロール演出・ナビ・ライトボックス
-└─ images/         # 画像（avatar など）
+├─ images/         # 画像（avatar など）
+└─ hp/             # HP制作の実例ページ（3Dなし・Facebookページから案内する入口）
 ```
 
 ## ローカルで開く
