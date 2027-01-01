@@ -14,12 +14,12 @@
     "launch_pages": 4
   },
   "measured": {
-    "checked_at": "2026-12-01",
+    "checked_at": "2027-01-01",
     "source": "sitemap.xml",
-    "pages_total": 104,
-    "pages_ja": 102,
+    "pages_total": 117,
+    "pages_ja": 115,
     "pages_en": 2,
-    "columns": 90
+    "columns": 103
   },
   "outcomes": [
     {
